@@ -1,0 +1,3427 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Digital Product Development - DevSecOps Platform (DPMS) v2</title>
+
+  <!-- Google Fonts: IBM Plex Sans Thai & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"IBM Plex Sans Thai"', '"Inter"', 'sans-serif'],
+            inter: ['"Inter"', '"IBM Plex Sans Thai"', 'sans-serif'],
+          },
+          colors: {
+            pea: {
+              purple: '#6E2C8B',
+              purpleHover: '#541E6B',
+              purpleActive: '#421655',
+              purpleLight: '#F4EBFF',
+              purpleSoft: '#FAF5FF',
+              purpleBorder: '#D6BBFB',
+              purpleRing: '#9E77ED',
+              canvas: '#FAF8FC',
+              gold: '#D4A017',
+              goldLight: '#FEF3C7',
+            },
+            neutral: {
+              900: '#101828',
+              800: '#1D2939',
+              700: '#344054',
+              600: '#475467',
+              500: '#667085',
+              400: '#98A2B3',
+              300: '#D0D5DD',
+              200: '#E4E7EC',
+              100: '#F2F4F7',
+              50: '#F9FAFB',
+            }
+          },
+          boxShadow: {
+            'lumina-xs': '0px 1px 2px rgba(16, 24, 40, 0.05)',
+            'lumina-sm': '0px 1px 3px rgba(16, 24, 40, 0.1), 0px 1px 2px rgba(16, 24, 40, 0.06)',
+            'lumina-md': '0px 4px 8px -2px rgba(16, 24, 40, 0.1), 0px 2px 4px -2px rgba(16, 24, 40, 0.06)',
+            'lumina-xl': '0px 20px 24px -4px rgba(16, 24, 40, 0.08), 0px 8px 8px -4px rgba(16, 24, 40, 0.03)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'IBM Plex Sans Thai', 'Inter', sans-serif;
+      background-color: #FAF8FC;
+      color: #101828;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* PEA Lumina Form Controls */
+    .lumina-input {
+      width: 100%;
+      border: 1px solid #D0D5DD;
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 0.875rem;
+      line-height: 1.35rem;
+      color: #101828;
+      background-color: #FFFFFF;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    .lumina-input::placeholder {
+      color: #98A2B3;
+    }
+    .lumina-input:focus {
+      outline: none;
+      border-color: #6E2C8B;
+      box-shadow: 0 0 0 3px rgba(158, 119, 237, 0.22);
+    }
+    .lumina-input-readonly {
+      background-color: #F9FAFB;
+      color: #344054;
+      border-color: #E4E7EC;
+    }
+    .lumina-input-error {
+      border-color: #F04438 !important;
+      box-shadow: 0 0 0 3px rgba(240, 68, 56, 0.14) !important;
+    }
+
+    /* Radio & Checkbox Cards */
+    .lumina-choice-card {
+      border: 1px solid #E4E7EC;
+      border-radius: 10px;
+      background: #FFFFFF;
+      transition: all 0.15s ease;
+    }
+    .lumina-choice-card:hover {
+      border-color: #D6BBFB;
+      background: #FAF5FF;
+    }
+    .lumina-choice-card.selected {
+      border-color: #6E2C8B;
+      background: #F4EBFF;
+      box-shadow: 0 0 0 1px #6E2C8B;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FAF8FC;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D0D5DD;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #98A2B3;
+    }
+
+    /* Animations */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-view {
+      animation: fadeSlideUp 0.22s ease-out forwards;
+    }
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.96) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-modal {
+      animation: modalPop 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col overflow-x-hidden">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- Top Persistent Header Bar -->
+  <header id="app-header" class="sticky top-0 z-30 h-16 bg-white border-b border-neutral-200 px-4 lg:px-6 flex items-center justify-between shadow-lumina-xs">
+    <div class="flex items-center gap-3">
+      <!-- Mobile Menu Toggle -->
+      <button id="mobile-menu-btn" onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-lg text-neutral-600 hover:bg-neutral-100 focus:outline-none" aria-label="เปิดเมนู">
+        <i data-lucide="menu" class="w-5 h-5"></i>
+      </button>
+
+      <!-- PEA / DPMS Circular Purple-Gold Emblem SVG -->
+      <a href="javascript:void(0)" onclick="navigateTo('home')" class="flex items-center gap-3 group">
+        <div class="w-10 h-10 rounded-full flex items-center justify-center shadow-sm shrink-0 transition-transform group-hover:scale-105" style="background: linear-gradient(135deg, #6E2C8B 0%, #421655 100%); border: 2px solid #D4A017;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2L4 5.5V11.5C4 16.8 7.4 21.7 12 23C16.6 21.7 20 16.8 20 11.5V5.5L12 2Z" stroke="#FDE68A" stroke-width="1.6" fill="rgba(212,160,23,0.18)"/>
+            <path d="M13 6.5L8.5 13H12L11 17.5L15.5 11H12L13 6.5Z" fill="#FBBF24" stroke="#FEF3C7" stroke-width="0.6" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-semibold text-sm sm:text-base lg:text-lg text-neutral-900 tracking-tight leading-tight">Digital Product Development - DevSecOps Platform</span>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-pea-purpleLight text-pea-purple border border-pea-purpleBorder">DPMS</span>
+          </div>
+          <p class="hidden md:block text-xs text-neutral-500">การไฟฟ้าส่วนภูมิภาค (PEA) • ฝ่ายพัฒนาระบบดิจิทัล</p>
+        </div>
+      </a>
+    </div>
+
+    <!-- Right Controls: Demo Autofill, Email Notification Simulator, User Profile -->
+    <div class="flex items-center gap-2 sm:gap-2.5">
+      <button onclick="fillDemoRequestData()" title="เติมข้อมูลตัวอย่างอัตโนมัติสำหรับทดสอบ UX" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-pea-goldLight/80 text-amber-900 border border-amber-300 hover:bg-amber-200/80 transition shadow-lumina-xs">
+        <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-700"></i>
+        <span class="hidden md:inline">เติมข้อมูลทดสอบ</span>
+        <span class="md:hidden">Demo</span>
+      </button>
+
+      <!-- Simulated Email Inbox Button (Maps to PDF Page 10) -->
+      <button onclick="navigateTo('email')" title="เปิดกล่องจดหมายจำลอง (Email Notification)" class="relative inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white text-neutral-700 border border-neutral-300 hover:bg-pea-purpleLight hover:text-pea-purple hover:border-pea-purpleBorder transition shadow-lumina-xs">
+        <i data-lucide="mail" class="w-3.5 h-3.5"></i>
+        <span class="hidden sm:inline">อีเมลแจ้งเตือน</span>
+        <span id="header-unread-badge" class="hidden -top-1.5 -right-1.5 absolute min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center shadow-sm">1</span>
+      </button>
+
+      <div class="h-6 w-px bg-neutral-200 hidden sm:block"></div>
+
+      <!-- User Profile Badge -->
+      <div class="flex items-center gap-2.5 pl-1">
+        <div class="hidden xl:block text-right">
+          <div class="text-xs font-semibold text-neutral-900">อานนท์ พัฒนกิจ</div>
+          <div class="text-[11px] text-neutral-500">นักวิชาการคอมพิวเตอร์ • ฝพจ.</div>
+        </div>
+        <div class="w-9 h-9 rounded-full bg-pea-purpleLight border border-pea-purpleBorder text-pea-purple font-bold text-sm flex items-center justify-center shadow-lumina-xs select-none" title="อานนท์ พัฒนกิจ - ฝพจ.">
+          AP
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace Layout -->
+  <div id="workspace-wrapper" class="flex-1 flex relative">
+    <!-- Mobile Backdrop -->
+    <div id="mobile-sidebar-backdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-neutral-900/40 z-20 hidden lg:hidden backdrop-blur-[1px]"></div>
+
+    <!-- Left Sidebar Navigation (5 Core Items matching PDF Pages 1-8) -->
+    <aside id="app-sidebar" class="fixed lg:static inset-y-0 left-0 z-20 w-64 bg-white border-r border-neutral-200 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out pt-16 lg:pt-0 shrink-0">
+      <div class="p-3.5 space-y-1.5">
+        <div class="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-neutral-500">เมนูหลักระบบ (DPMS)</div>
+
+        <button data-nav="home" onclick="navigateTo('home')" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-all">
+          <i data-lucide="home" class="w-4 h-4 shrink-0"></i>
+          <span>หน้าหลัก</span>
+        </button>
+
+        <button data-nav="create" onclick="startNewRequest()" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-all">
+          <i data-lucide="plus-circle" class="w-4 h-4 shrink-0"></i>
+          <span>สร้างคำร้อง</span>
+        </button>
+
+        <button data-nav="list" onclick="navigateTo('list')" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm font-medium transition-all">
+          <span class="flex items-center gap-3">
+            <i data-lucide="list" class="w-4 h-4 shrink-0"></i>
+            <span>รายการคำร้องฯ</span>
+          </span>
+          <span id="sidebar-req-count" class="px-2 py-0.5 text-xs font-semibold rounded-full bg-neutral-100 text-neutral-700">6</span>
+        </button>
+
+        <button data-nav="credential" onclick="navigateTo('credential')" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-all">
+          <i data-lucide="key-round" class="w-4 h-4 shrink-0"></i>
+          <span>Credential</span>
+        </button>
+
+        <button data-nav="contact" onclick="navigateTo('contact')" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-all">
+          <i data-lucide="headset" class="w-4 h-4 shrink-0"></i>
+          <span>ติดต่อเรา</span>
+        </button>
+      </div>
+
+      <!-- Bottom UX Testing Helper Card -->
+      <div class="p-3.5 m-3 rounded-xl bg-pea-canvas border border-neutral-200 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-1.5 text-xs font-semibold text-pea-purple">
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+            <span>PEA Lumina DS v2.6</span>
+          </div>
+          <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-pea-purpleLight text-pea-purple">v2 Wizard</span>
+        </div>
+        <p class="text-[11px] text-neutral-600 leading-relaxed">
+          Prototype 6-Step Wizard + Review + Email Simulator สำหรับทำ Usability Testing
+        </p>
+        <button onclick="navigateTo('email')" class="w-full py-1.5 px-2.5 rounded-lg text-[11px] font-semibold text-pea-purple bg-white border border-pea-purpleBorder hover:bg-pea-purpleLight transition inline-flex items-center justify-center gap-1.5">
+          <i data-lucide="inbox" class="w-3.5 h-3.5"></i>
+          <span>จำลองหน้าอีเมลแจ้งเตือน</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Dynamic View Container -->
+    <main id="main-content" class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-[1440px] mx-auto w-full">
+      <!-- Views injected dynamically -->
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: DDOC Official Memo Preview Modal                             -->
+  <!-- ===================================================================== -->
+  <div id="ddoc-preview-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-neutral-900/50 backdrop-blur-[2px]">
+    <div class="bg-white rounded-xl border border-neutral-200 shadow-lumina-xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden animate-modal">
+      <div class="px-6 py-4 border-b border-neutral-200 flex items-center justify-between bg-white shrink-0">
+        <div class="flex items-center gap-2.5">
+          <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-pea-purpleLight text-pea-purple border border-pea-purpleBorder">DDOC Memo Preview</span>
+          <h3 id="ddoc-modal-title" class="text-base sm:text-lg font-semibold text-neutral-900">บันทึกข้อความขอจัดสรรทรัพยากร</h3>
+        </div>
+        <button onclick="closeDdocModal()" class="p-1.5 rounded-lg text-neutral-500 hover:text-neutral-900 hover:bg-neutral-100 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div id="ddoc-modal-body" class="p-6 overflow-y-auto space-y-5 text-sm"></div>
+
+      <div class="px-6 py-3.5 bg-neutral-50 border-t border-neutral-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <span class="text-xs text-neutral-500">ระบบสารบรรณอิเล็กทรอนิกส์ (DDOC Integration)</span>
+        <div class="flex items-center gap-2.5">
+          <button id="ddoc-copy-btn" onclick="copyCurrentDdocId()" class="px-3.5 py-2 rounded-lg text-xs font-medium text-neutral-700 bg-white border border-neutral-300 hover:bg-neutral-50 inline-flex items-center gap-1.5">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            <span>คัดลอกเลขที่คำร้อง</span>
+          </button>
+          <button onclick="closeDdocModal()" class="px-4 py-2 rounded-lg text-xs font-semibold text-white bg-pea-purple hover:bg-pea-purpleHover">
+            ปิดหน้าต่าง
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: Delete Confirmation Dialog                                   -->
+  <!-- ===================================================================== -->
+  <div id="delete-confirm-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-neutral-900/50 backdrop-blur-[2px]">
+    <div class="bg-white rounded-xl border border-neutral-200 shadow-lumina-xl w-full max-w-md p-6 animate-modal">
+      <div class="flex items-start gap-4">
+        <div class="w-10 h-10 rounded-full bg-red-50 border border-red-200 text-red-600 flex items-center justify-center shrink-0">
+          <i data-lucide="trash-2" class="w-5 h-5"></i>
+        </div>
+        <div class="flex-1">
+          <h3 class="text-base font-semibold text-neutral-900">ยืนยันการลบรายการคำร้อง?</h3>
+          <p id="delete-modal-desc" class="text-sm text-neutral-600 mt-1">
+            คุณต้องการลบรายการคำร้องนี้ใช่หรือไม่ การดำเนินการนี้ไม่สามารถย้อนกลับได้
+          </p>
+        </div>
+      </div>
+      <div class="mt-6 flex items-center justify-end gap-3">
+        <button onclick="closeDeleteModal()" class="px-4 py-2 rounded-lg text-sm font-medium text-neutral-700 bg-white border border-neutral-300 hover:bg-neutral-50">
+          ยกเลิก
+        </button>
+        <button onclick="executeDeleteRequest()" class="px-4 py-2 rounded-lg text-sm font-semibold text-white bg-red-600 hover:bg-red-700 shadow-lumina-xs">
+          ลบรายการ
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION STATE & INTERACTIVE LOGIC                                 -->
+  <!-- ===================================================================== -->
+  <script>
+    // -----------------------------------------------------------------------
+    // 1. MASTER DATA & REFERENCE LISTS
+    // -----------------------------------------------------------------------
+    const PEA_EMPLOYEES = [
+      { id: '510421', name: 'นายอานนท์ พัฒนกิจ', dept: 'ฝพจ.', email: 'anon.pat@pea.co.th', phone: '6810' },
+      { id: '508912', name: 'นายสมชาย ใจดี', dept: 'กพด.1', email: 'somchai.jai@pea.co.th', phone: '6813' },
+      { id: '512034', name: 'นางสาวพิมพ์ชนก รักษ์ไทย', dept: 'กพด.2', email: 'pimchanok.rak@pea.co.th', phone: '6821' },
+      { id: '514889', name: 'นายณัฐพล วงศ์คำ', dept: 'ฝพจ.', email: 'nattapol.won@pea.co.th', phone: '6815' },
+      { id: '509774', name: 'นางสาวกัญญารัตน์ ศรีสุข', dept: 'ผวฟ.', email: 'kanyarat.sri@pea.co.th', phone: '6402' },
+      { id: '515302', name: 'นายธนากร วงศ์สุวรรณ', dept: 'กพด.1', email: 'thanakorn.won@pea.co.th', phone: '6819' }
+    ];
+
+    const FRAMEWORK_VERSIONS = {
+      'React': ['19.0', '18.3', '18.2', '17.0'],
+      'Next.js': ['15.1', '14.2', '13.5'],
+      'Vue': ['3.5', '3.4', '2.7'],
+      'Angular': ['19.0', '18.2', '17.3'],
+      'Node.js / Express': ['22 LTS / 4.21', '20 LTS / 4.19', '18 LTS / 4.18'],
+      'FastAPI': ['0.115', '0.111', '0.109'],
+      'Spring Boot': ['3.4', '3.3', '3.2', '2.7'],
+      'Flutter': ['3.27', '3.24', '3.19'],
+      'Gin (Go)': ['1.10', '1.9'],
+      '.NET Core': ['9.0', '8.0 LTS', '6.0'],
+      'None': ['-']
+    };
+
+    const WIZARD_STEPS = [
+      { id: 1, key: 'product', title: 'รายละเอียดผลิตภัณฑ์', shortTitle: 'ผลิตภัณฑ์', nextLabel: 'เจ้าของผลิตภัณฑ์ (Product Owner)' },
+      { id: 2, key: 'po', title: 'เจ้าของผลิตภัณฑ์ (Product Owner)', shortTitle: 'Product Owner', nextLabel: 'รายละเอียดการพัฒนา' },
+      { id: 3, key: 'devDetails', title: 'รายละเอียดการพัฒนา', shortTitle: 'การพัฒนา', nextLabel: 'นักพัฒนาระบบ (Developer)' },
+      { id: 4, key: 'developers', title: 'นักพัฒนาระบบ (Developer)', shortTitle: 'นักพัฒนา', nextLabel: 'ยืนยันการสร้างคำขอ' },
+      { id: 5, key: 'approver', title: 'ยืนยันการสร้างคำขอ', shortTitle: 'ผู้อนุมัติ', nextLabel: 'ตรวจสอบข้อมูลก่อนส่ง' },
+      { id: 6, key: 'review', title: 'ตรวจสอบข้อมูลก่อนส่ง', shortTitle: 'ตรวจสอบข้อมูล', nextLabel: '' }
+    ];
+
+    let kpiBaseAdjustment = {
+      totalOffset: 14,
+      completedOffset: 8,
+      inProgressOffset: 5
+    };
+
+    let requestsList = [
+      {
+        id: 'REQ-2026-018',
+        shortName: 'ddoc',
+        fullNameEn: 'Enterprise Document Control System',
+        fullNameTh: 'ระบบสารบรรณอิเล็กทรอนิกส์',
+        description: 'ระบบรับ-ส่งและลงนามเอกสารอิเล็กทรอนิกส์ภายใน กฟภ.',
+        departments: ['ฝพจ.', 'กพด.1', 'กบห.'],
+        purpose: 'เพิ่มความรวดเร็วในการรับ-ส่งหนังสือราชการ ลดการใช้กระดาษและติดตามสถานะการลงนามแบบ Real-time',
+        devType: 'พัฒนาเอง',
+        productType: 'Website',
+        status: 'รอตรวจสอบ',
+        createdDate: '24/11/2026',
+        requester: 'นายอานนท์ พัฒนกิจ',
+        requesterDept: 'ฝพจ.',
+        requesterPhone: '6810',
+        needReviewer: false,
+        reviewer: null,
+        signer: 'นายวิชัย รัตนากร (อก.พจ.)',
+        timelineStep: 3,
+        timelineHistory: [
+          { step: 1, title: 'สร้างคำร้องขอ', actor: 'นายอานนท์ พ.', date: '24/11/2026' },
+          { step: 2, title: 'ส่งคำร้องใน DDOC', actor: 'นายสมชาย ใ.', date: '25/11/2026' },
+          { step: 3, title: 'ตรวจสอบและอนุมัติ', actor: 'อยู่ระหว่างพิจารณา', date: 'กำลังดำเนินการ' },
+          { step: 4, title: 'จัดสรรทรัพยากร', actor: '-', date: '-' },
+          { step: 5, title: 'เสร็จสิ้นพร้อมใช้งาน', actor: '-', date: '-' }
+        ],
+        pos: [
+          { empId: '510421', name: 'นายอานนท์ พัฒนกิจ', dept: 'ฝพจ.', email: 'anon.pat@pea.co.th', phone: '6810', role: 'หลัก' },
+          { empId: '508912', name: 'นายสมชาย ใจดี', dept: 'กพด.1', email: 'somchai.jai@pea.co.th', phone: '6813', role: 'รอง' }
+        ],
+        selectedServices: ['Frontend', 'Backend', 'Database'],
+        services: {
+          Frontend: [{ name: 'ddoc-fe-1', repo: 'ddoc-frontend', lang: 'TypeScript', framework: 'React', frameworkVersion: '18.3' }],
+          Backend: [{ name: 'ddoc-be-api', repo: 'ddoc-backend', lang: 'Go', framework: 'Gin (Go)', frameworkVersion: '1.10' }]
+        },
+        databases: [
+          { name: 'ddocdb', dbType: 'PostgreSQL', env: ['DEV', 'UAT', 'Production'] }
+        ],
+        developers: [
+          { type: 'ภายใน', name: 'นายณัฐพล วงศ์คำ', dept: 'ฝพจ.', empId: '514889', email: 'nattapol.won@pea.co.th', phone: '6815', duty: 'Full Stack Developer' }
+        ]
+      },
+      {
+        id: 'REQ-2026-017',
+        shortName: 'pea-ev',
+        fullNameEn: 'PEA Volta EV Charging Platform',
+        fullNameTh: 'ระบบบริหารจัดการสถานีชาร์จยานยนต์ไฟฟ้า',
+        description: 'แพลตฟอร์มบริหารจัดการหัวชาร์จและชำระเงิน PEA VOLTA',
+        departments: ['ฝพจ.', 'ผวฟ.'],
+        purpose: 'รองรับการขยายสถานีอัดประจุไฟฟ้าทั่วประเทศและเชื่อมต่อระบบชำระเงินดิจิทัล',
+        devType: 'พัฒนากับบริษัทข้างนอก (Outsource)',
+        productType: 'Both',
+        status: 'จัดสรรแล้ว',
+        createdDate: '18/11/2026',
+        requester: 'นางสาวกัญญารัตน์ ศรีสุข',
+        requesterDept: 'ผวฟ.',
+        requesterPhone: '6402',
+        needReviewer: true,
+        reviewer: 'นายสมชาย ใจดี (หผ.พด.1)',
+        signer: 'นางสาวสุภาพร เจริญสุข (อก.วฟ.)',
+        timelineStep: 5,
+        timelineHistory: [
+          { step: 1, title: 'สร้างคำร้องขอ', actor: 'น.ส.กัญญารัตน์ ศ.', date: '18/11/2026' },
+          { step: 2, title: 'ส่งคำร้องใน DDOC', actor: 'น.ส.กัญญารัตน์ ศ.', date: '19/11/2026' },
+          { step: 3, title: 'ตรวจสอบและอนุมัติ', actor: 'นายวิชัย ร.', date: '20/11/2026' },
+          { step: 4, title: 'จัดสรรทรัพยากร', actor: 'ทีม DevSecOps', date: '21/11/2026' },
+          { step: 5, title: 'เสร็จสิ้นพร้อมใช้งาน', actor: 'ระบบอัตโนมัติ', date: '21/11/2026' }
+        ],
+        pos: [
+          { empId: '509774', name: 'นางสาวกัญญารัตน์ ศรีสุข', dept: 'ผวฟ.', email: 'kanyarat.sri@pea.co.th', phone: '6402', role: 'หลัก' }
+        ],
+        selectedServices: ['Frontend', 'Backend', 'Database', 'Mobile'],
+        services: {
+          Frontend: [{ name: 'volta-web', repo: 'pea-volta-portal', lang: 'TypeScript', framework: 'Next.js', frameworkVersion: '14.2' }],
+          Backend: [{ name: 'volta-core', repo: 'pea-volta-api', lang: 'Python', framework: 'FastAPI', frameworkVersion: '0.115' }],
+          Mobile: [{ name: 'volta-app', repo: 'pea-volta-mobile', lang: 'Dart', framework: 'Flutter', frameworkVersion: '3.24' }]
+        },
+        databases: [
+          { name: 'voltadb', dbType: 'PostgreSQL', env: ['DEV', 'UAT', 'Production'] }
+        ],
+        developers: [
+          { type: 'ภายนอก (Outsource)', name: 'นายกิตติพงษ์ สุขสำราญ (Vendor)', dept: 'บริษัท ดิจิทัลเทค จำกัด', empId: 'OUT-001', email: 'kittipong@digitaltech.co.th', phone: '081-234-5678', duty: 'Backend Developer' }
+        ]
+      },
+      {
+        id: 'REQ-2026-016',
+        shortName: 'smart-grid',
+        fullNameEn: 'Smart Grid Telemetry Monitor',
+        fullNameTh: 'ระบบติดตามและวิเคราะห์โครงข่ายไฟฟ้าอัจฉริยะ',
+        description: 'Dashboard แสดงผลโหลดหม้อแปลงและแจ้งเตือนเหตุขัดข้อง',
+        departments: ['กพด.2', 'ผวฟ.'],
+        purpose: 'เพิ่มเสถียรภาพการจ่ายไฟฟ้าและลดระยะเวลาการแก้ไขกระแสไฟฟ้าขัดข้องในพื้นที่นำร่อง',
+        devType: 'พัฒนาเอง',
+        productType: 'Website',
+        status: 'กำลังจัดสรร',
+        createdDate: '20/11/2026',
+        requester: 'นางสาวพิมพ์ชนก รักษ์ไทย',
+        requesterDept: 'กพด.2',
+        requesterPhone: '6821',
+        needReviewer: false,
+        reviewer: null,
+        signer: 'นายวิชัย รัตนากร (อก.พจ.)',
+        timelineStep: 4,
+        timelineHistory: [
+          { step: 1, title: 'สร้างคำร้องขอ', actor: 'น.ส.พิมพ์ชนก ร.', date: '20/11/2026' },
+          { step: 2, title: 'ส่งคำร้องใน DDOC', actor: 'น.ส.พิมพ์ชนก ร.', date: '21/11/2026' },
+          { step: 3, title: 'ตรวจสอบและอนุมัติ', actor: 'นายวิชัย ร.', date: '22/11/2026' },
+          { step: 4, title: 'จัดสรรทรัพยากร', actor: 'ทีม DevSecOps', date: 'กำลังดำเนินการ' },
+          { step: 5, title: 'เสร็จสิ้นพร้อมใช้งาน', actor: '-', date: '-' }
+        ],
+        pos: [
+          { empId: '512034', name: 'นางสาวพิมพ์ชนก รักษ์ไทย', dept: 'กพด.2', email: 'pimchanok.rak@pea.co.th', phone: '6821', role: 'หลัก' }
+        ],
+        selectedServices: ['Frontend', 'Backend', 'Database'],
+        services: {
+          Frontend: [{ name: 'grid-ui', repo: 'smart-grid-web', lang: 'TypeScript', framework: 'Vue', frameworkVersion: '3.5' }],
+          Backend: [{ name: 'grid-ingest', repo: 'smart-grid-service', lang: 'Go', framework: 'Gin (Go)', frameworkVersion: '1.10' }]
+        },
+        databases: [
+          { name: 'telemetry_db', dbType: 'MongoDB', env: ['DEV', 'UAT'] }
+        ],
+        developers: [
+          { type: 'ภายใน', name: 'นายธนากร วงศ์สุวรรณ', dept: 'กพด.1', empId: '515302', email: 'thanakorn.won@pea.co.th', phone: '6819', duty: 'Backend Developer' }
+        ]
+      },
+      {
+        id: 'REQ-2026-015',
+        shortName: 'hr-connect',
+        fullNameEn: 'PEA Employee Self-Service Portal',
+        fullNameTh: 'ระบบบริการตนเองสำหรับพนักงาน กฟภ.',
+        description: 'ระบบยื่นใบลา สวัสดิการ และตรวจสอบสิทธิพนักงาน',
+        departments: ['ฝพจ.', 'กพด.1'],
+        purpose: 'รวมบริการด้านทรัพยากรบุคคลไว้ในจุดเดียวเพื่อความสะดวกของพนักงานทั่วประเทศ',
+        devType: 'พัฒนาเอง',
+        productType: 'Both',
+        status: 'จัดสรรแล้ว',
+        createdDate: '12/11/2026',
+        requester: 'นายสมชาย ใจดี',
+        requesterDept: 'กพด.1',
+        requesterPhone: '6813',
+        needReviewer: false,
+        reviewer: null,
+        signer: 'นายวิชัย รัตนากร (อก.พจ.)',
+        timelineStep: 5,
+        timelineHistory: [
+          { step: 1, title: 'สร้างคำร้องขอ', actor: 'นายสมชาย ใ.', date: '12/11/2026' },
+          { step: 2, title: 'ส่งคำร้องใน DDOC', actor: 'นายสมชาย ใ.', date: '13/11/2026' },
+          { step: 3, title: 'ตรวจสอบและอนุมัติ', actor: 'นายวิชัย ร.', date: '14/11/2026' },
+          { step: 4, title: 'จัดสรรทรัพยากร', actor: 'ทีม DevSecOps', date: '15/11/2026' },
+          { step: 5, title: 'เสร็จสิ้นพร้อมใช้งาน', actor: 'ระบบอัตโนมัติ', date: '15/11/2026' }
+        ],
+        pos: [
+          { empId: '508912', name: 'นายสมชาย ใจดี', dept: 'กพด.1', email: 'somchai.jai@pea.co.th', phone: '6813', role: 'หลัก' }
+        ],
+        selectedServices: ['Frontend', 'Backend', 'Database'],
+        services: {
+          Frontend: [{ name: 'hr-portal', repo: 'hr-connect-web', lang: 'TypeScript', framework: 'Angular', frameworkVersion: '18.2' }],
+          Backend: [{ name: 'hr-api', repo: 'hr-connect-api', lang: 'Java', framework: 'Spring Boot', frameworkVersion: '3.3' }]
+        },
+        databases: [
+          { name: 'hrconnectdb', dbType: 'PostgreSQL', env: ['DEV', 'UAT', 'Production'] }
+        ],
+        developers: [
+          { type: 'ภายใน', name: 'นายอานนท์ พัฒนกิจ', dept: 'ฝพจ.', empId: '510421', email: 'anon.pat@pea.co.th', phone: '6810', duty: 'Frontend Developer' }
+        ]
+      },
+      {
+        id: 'REQ-2026-014',
+        shortName: 'bill-pay',
+        fullNameEn: 'Digital Billing & E-Receipt Gateway',
+        fullNameTh: 'ระบบชำระค่าไฟฟ้าและใบเสร็จรับเงินอิเล็กทรอนิกส์',
+        description: 'API เชื่อมต่อธนาคารและออกใบกำกับภาษีอิเล็กทรอนิกส์',
+        departments: ['ฝพจ.', 'กบห.'],
+        purpose: 'ยกระดับช่องทางการรับชำระค่าไฟฟ้าออนไลน์ให้รองรับปริมาณธุรกรรมสูงอย่างปลอดภัย',
+        devType: 'พัฒนากับบริษัทข้างนอก (Outsource)',
+        productType: 'Website',
+        status: 'ส่งคำร้องใน ddoc แล้ว',
+        createdDate: '23/11/2026',
+        requester: 'นายอานนท์ พัฒนกิจ',
+        requesterDept: 'ฝพจ.',
+        requesterPhone: '6810',
+        needReviewer: true,
+        reviewer: 'นายธนากร วงศ์สุวรรณ (กพด.1)',
+        signer: 'นายเกรียงไกร มั่นคง (อก.บห.)',
+        timelineStep: 2,
+        timelineHistory: [
+          { step: 1, title: 'สร้างคำร้องขอ', actor: 'นายอานนท์ พ.', date: '23/11/2026' },
+          { step: 2, title: 'ส่งคำร้องใน DDOC', actor: 'นายอานนท์ พ.', date: '24/11/2026' },
+          { step: 3, title: 'ตรวจสอบและอนุมัติ', actor: '-', date: '-' },
+          { step: 4, title: 'จัดสรรทรัพยากร', actor: '-', date: '-' },
+          { step: 5, title: 'เสร็จสิ้นพร้อมใช้งาน', actor: '-', date: '-' }
+        ],
+        pos: [
+          { empId: '510421', name: 'นายอานนท์ พัฒนกิจ', dept: 'ฝพจ.', email: 'anon.pat@pea.co.th', phone: '6810', role: 'หลัก' }
+        ],
+        selectedServices: ['Backend', 'Database', 'API'],
+        services: {
+          Backend: [{ name: 'bill-core', repo: 'bill-pay-core', lang: 'C#', framework: '.NET Core', frameworkVersion: '8.0 LTS' }],
+          API: [{ name: 'bill-gw', repo: 'bill-pay-gateway', lang: 'Go', framework: 'Gin (Go)', frameworkVersion: '1.10' }]
+        },
+        databases: [
+          { name: 'billpay_db', dbType: 'SQL Server', env: ['DEV', 'UAT', 'Production'] }
+        ],
+        developers: [
+          { type: 'ภายนอก (Outsource)', name: 'น.ส.อรทัย เมฆา', dept: 'บริษัท ฟินเทค โซลูชั่น', empId: 'OUT-009', email: 'orathai@fintech.co.th', phone: '089-555-1212', duty: 'Backend Developer' }
+        ]
+      },
+      {
+        id: 'REQ-2026-013',
+        shortName: 'gis-mobile',
+        fullNameEn: 'Field Survey GIS Mobile App',
+        fullNameTh: 'แอปพลิเคชันสำรวจตำแหน่งเสาและอุปกรณ์ระบบจำหน่าย',
+        description: 'แอปมือถือสำหรับเจ้าหน้าที่ภาคสนามบันทึกพิกัด GPS',
+        departments: ['ผวฟ.'],
+        purpose: 'ลดความคลาดเคลื่อนของข้อมูลแผนที่ระบบจำหน่ายไฟฟ้าและทำงานแบบ Offline ได้',
+        devType: 'พัฒนาเอง',
+        productType: 'App',
+        status: 'แบบร่าง',
+        createdDate: '25/11/2026',
+        requester: 'นางสาวกัญญารัตน์ ศรีสุข',
+        requesterDept: 'ผวฟ.',
+        requesterPhone: '6402',
+        needReviewer: false,
+        reviewer: null,
+        signer: 'นางสาวสุภาพร เจริญสุข (อก.วฟ.)',
+        timelineStep: 1,
+        timelineHistory: [
+          { step: 1, title: 'สร้างคำร้องขอ', actor: 'น.ส.กัญญารัตน์ ศ.', date: '25/11/2026' },
+          { step: 2, title: 'ส่งคำร้องใน DDOC', actor: '-', date: '-' },
+          { step: 3, title: 'ตรวจสอบและอนุมัติ', actor: '-', date: '-' },
+          { step: 4, title: 'จัดสรรทรัพยากร', actor: '-', date: '-' },
+          { step: 5, title: 'เสร็จสิ้นพร้อมใช้งาน', actor: '-', date: '-' }
+        ],
+        pos: [
+          { empId: '509774', name: 'นางสาวกัญญารัตน์ ศรีสุข', dept: 'ผวฟ.', email: 'kanyarat.sri@pea.co.th', phone: '6402', role: 'หลัก' }
+        ],
+        selectedServices: ['Mobile', 'Backend'],
+        services: {
+          Mobile: [{ name: 'gis-field-app', repo: 'gis-mobile-flutter', lang: 'Dart', framework: 'Flutter', frameworkVersion: '3.24' }],
+          Backend: [{ name: 'gis-sync-api', repo: 'gis-sync-backend', lang: 'Python', framework: 'FastAPI', frameworkVersion: '0.115' }]
+        },
+        databases: [],
+        developers: [
+          { type: 'ภายใน', name: 'นายณัฐพล วงศ์คำ', dept: 'ฝพจ.', empId: '514889', email: 'nattapol.won@pea.co.th', phone: '6815', duty: 'Mobile Developer' }
+        ]
+      }
+    ];
+
+    // Simulated Emails (Page 10 of DevSecOps Low-Fi.pdf)
+    let simulatedEmails = [
+      {
+        id: 'MAIL-001',
+        reqId: 'REQ-2026-018',
+        subject: '[DPMS-DEV] ยืนยันการสร้างคำขอใช้ทรัพยากร REQ-2026-018 (ddoc)',
+        senderName: 'PEA DevSecOps Platform',
+        senderEmail: 'noreply-dpms@pea.co.th',
+        to: 'anon.pat@pea.co.th, somchai.jai@pea.co.th',
+        cc: 'wichai.rat@pea.co.th',
+        time: '24 พ.ย. 2569, 10:24 น.',
+        unread: false,
+        starred: true,
+        label: 'DEV',
+        snippet: 'คำขอใช้ทรัพยากรระบบสารบรรณอิเล็กทรอนิกส์ (ddoc) ถูกสร้างและส่งเข้าสู่ระบบ DDOC แล้ว...'
+      },
+      {
+        id: 'MAIL-002',
+        reqId: 'REQ-2026-017',
+        subject: '[DPMS-DEV] จัดสรรทรัพยากรเสร็จสิ้นแล้ว REQ-2026-017 (pea-ev)',
+        senderName: 'PEA DevSecOps Platform',
+        senderEmail: 'noreply-dpms@pea.co.th',
+        to: 'kanyarat.sri@pea.co.th',
+        cc: 'devsecops@pea.co.th',
+        time: '21 พ.ย. 2569, 15:40 น.',
+        unread: false,
+        starred: false,
+        label: 'DEV',
+        snippet: 'ทรัพยากร GitLab Repository และ PostgreSQL Database สำหรับ PEA Volta พร้อมใช้งานแล้ว...'
+      },
+      {
+        id: 'MAIL-003',
+        reqId: 'REQ-2026-014',
+        subject: '[DPMS-DEV] รอพิจารณาลงนามใน DDOC - REQ-2026-014 (bill-pay)',
+        senderName: 'PEA DDOC Integration',
+        senderEmail: 'ddoc-notify@pea.co.th',
+        to: 'anon.pat@pea.co.th',
+        cc: 'kriengkrai.man@pea.co.th',
+        time: '23 พ.ย. 2569, 09:12 น.',
+        unread: false,
+        starred: false,
+        label: 'DDOC',
+        snippet: 'เอกสารบันทึกข้อความเลขที่ REQ-2026-014/2569 ถูกสร้างในระบบ DDOC เรียบร้อยแล้ว...'
+      }
+    ];
+
+    // App Navigation & UI State
+    let currentRoute = 'home'; // 'home' | 'list' | 'create' | 'success' | 'credential' | 'contact' | 'email'
+    let wizardStep = 1; // 1..6
+    let returnToReviewAfterEdit = false;
+    let selectedDashboardReqId = 'REQ-2026-018';
+    let listSearchQuery = '';
+    let listStatusFilter = 'ทั้งหมด';
+    let pendingDeleteId = null;
+    let lastSubmittedRequest = requestsList[0];
+    let currentDdocPreviewId = requestsList[0].id;
+    let selectedEmailId = 'MAIL-001';
+    let emailSearchQuery = '';
+    let emailFolder = 'Inbox';
+
+    let formState = createBlankFormState();
+
+    function createBlankFormState() {
+      return {
+        editingId: null,
+        shortName: '',
+        fullNameEn: '',
+        fullNameTh: '',
+        description: '',
+        purpose: '',
+        devType: 'พัฒนาเอง',
+        productType: 'Website',
+        pos: [
+          { empId: '', name: '', dept: '', email: '', phone: '', role: 'หลัก' }
+        ],
+        selectedServices: ['Frontend', 'Backend', 'Database'],
+        services: {
+          Frontend: [{ name: '', repo: '', lang: 'TypeScript', framework: 'React', frameworkVersion: '18.3' }],
+          Backend: [{ name: '', repo: '', lang: 'Python', framework: 'FastAPI', frameworkVersion: '0.115' }],
+          API: [{ name: '', repo: '', lang: 'Go', framework: 'Gin (Go)', frameworkVersion: '1.10' }],
+          'Full Stack': [{ name: '', repo: '', lang: 'TypeScript', framework: 'Next.js', frameworkVersion: '14.2' }],
+          Mobile: [{ name: '', repo: '', lang: 'Dart', framework: 'Flutter', frameworkVersion: '3.24' }],
+          Utility: [{ name: '', repo: '', lang: 'Python', framework: 'None', frameworkVersion: '-' }]
+        },
+        databases: [
+          { name: '', dbType: 'PostgreSQL', env: ['DEV', 'UAT', 'Production'] }
+        ],
+        developers: [
+          { type: 'ภายใน', name: '', dept: '', empId: '', email: '', phone: '', duty: 'Frontend Developer' }
+        ],
+        // Step 5: Requester & Approver fields (Moved from popup modal into Step 5 per PDF Page 7)
+        requesterName: 'นายอานนท์ พัฒนกิจ',
+        requesterDept: 'ฝพจ.',
+        requesterPhone: '6810',
+        needReviewer: false,
+        reviewer: 'นายสมชาย ใจดี (หผ.พด.1)',
+        signer: 'นายวิชัย รัตนากร (อก.พจ.)'
+      };
+    }
+
+    // -----------------------------------------------------------------------
+    // 2. NAVIGATION & ROUTING
+    // -----------------------------------------------------------------------
+    function navigateTo(route) {
+      currentRoute = route;
+      updateSidebarActiveState();
+      updateUnreadBadge();
+      closeMobileSidebar();
+      renderCurrentView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function startNewRequest() {
+      formState = createBlankFormState();
+      wizardStep = 1;
+      returnToReviewAfterEdit = false;
+      navigateTo('create');
+    }
+
+    function editRequest(id) {
+      const target = requestsList.find(r => r.id === id);
+      if (!target) return;
+
+      const normalizeSrv = (arr, defLang, defFw, defVer) =>
+        (arr && arr.length)
+          ? JSON.parse(JSON.stringify(arr)).map(item => ({ frameworkVersion: defVer, ...item }))
+          : [{ name: '', repo: '', lang: defLang, framework: defFw, frameworkVersion: defVer }];
+
+      formState = {
+        editingId: target.id,
+        shortName: target.shortName,
+        fullNameEn: target.fullNameEn,
+        fullNameTh: target.fullNameTh,
+        description: target.description || '',
+        purpose: target.purpose || '',
+        devType: target.devType || 'พัฒนาเอง',
+        productType: target.productType === 'Web' ? 'Website' : (target.productType || 'Website'),
+        pos: JSON.parse(JSON.stringify(target.pos && target.pos.length ? target.pos : [{ empId: '', name: '', dept: '', email: '', phone: '', role: 'หลัก' }])),
+        selectedServices: [...(target.selectedServices || ['Frontend', 'Backend', 'Database'])],
+        services: {
+          Frontend: normalizeSrv(target.services?.Frontend, 'TypeScript', 'React', '18.3'),
+          Backend: normalizeSrv(target.services?.Backend, 'Python', 'FastAPI', '0.115'),
+          API: normalizeSrv(target.services?.API, 'Go', 'Gin (Go)', '1.10'),
+          'Full Stack': normalizeSrv(target.services?.['Full Stack'], 'TypeScript', 'Next.js', '14.2'),
+          Mobile: normalizeSrv(target.services?.Mobile, 'Dart', 'Flutter', '3.24'),
+          Utility: normalizeSrv(target.services?.Utility, 'Python', 'None', '-')
+        },
+        databases: JSON.parse(JSON.stringify(target.databases && target.databases.length ? target.databases : [{ name: '', dbType: 'PostgreSQL', env: ['DEV', 'UAT', 'Production'] }])),
+        developers: JSON.parse(JSON.stringify(target.developers && target.developers.length ? target.developers : [{ type: 'ภายใน', name: '', dept: '', empId: '', email: '', phone: '', duty: 'Frontend Developer' }])),
+        requesterName: target.requester || 'นายอานนท์ พัฒนกิจ',
+        requesterDept: target.requesterDept || 'ฝพจ.',
+        requesterPhone: target.requesterPhone || '6810',
+        needReviewer: Boolean(target.needReviewer || target.reviewer),
+        reviewer: target.reviewer || 'นายสมชาย ใจดี (หผ.พด.1)',
+        signer: target.signer || 'นายวิชัย รัตนากร (อก.พจ.)'
+      };
+
+      wizardStep = 1;
+      returnToReviewAfterEdit = false;
+      navigateTo('create');
+      showToast(`โหลดข้อมูลคำร้อง ${target.id} สำหรับแก้ไข`, 'info');
+    }
+
+    function updateSidebarActiveState() {
+      const effectiveNav = currentRoute === 'success' ? 'create' : currentRoute;
+      const sidebar = document.getElementById('app-sidebar');
+      // Hide sidebar on Email Simulator screen for realistic Gmail layout
+      if (sidebar) {
+        if (currentRoute === 'email') {
+          sidebar.classList.add('lg:hidden');
+        } else {
+          sidebar.classList.remove('lg:hidden');
+        }
+      }
+
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        const navKey = btn.getAttribute('data-nav');
+        if (navKey === effectiveNav) {
+          btn.className = 'nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm font-semibold bg-pea-purpleLight text-pea-purple transition-all';
+        } else {
+          btn.className = 'nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm font-medium text-neutral-700 hover:bg-neutral-50 hover:text-neutral-900 transition-all';
+        }
+      });
+
+      const countBadge = document.getElementById('sidebar-req-count');
+      if (countBadge) countBadge.textContent = requestsList.length;
+    }
+
+    function updateUnreadBadge() {
+      const unreadCount = simulatedEmails.filter(m => m.unread).length;
+      const badge = document.getElementById('header-unread-badge');
+      if (!badge) return;
+      if (unreadCount > 0) {
+        badge.textContent = unreadCount;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function toggleMobileSidebar() {
+      const sidebar = document.getElementById('app-sidebar');
+      const backdrop = document.getElementById('mobile-sidebar-backdrop');
+      const isHidden = sidebar.classList.contains('-translate-x-full');
+      if (isHidden) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function closeMobileSidebar() {
+      const sidebar = document.getElementById('app-sidebar');
+      const backdrop = document.getElementById('mobile-sidebar-backdrop');
+      if (sidebar && !sidebar.classList.contains('-translate-x-full')) {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 3. STATUS BADGE HELPER
+    // -----------------------------------------------------------------------
+    function renderStatusBadge(status) {
+      let styles = 'bg-neutral-100 text-neutral-700 border-neutral-200';
+      let dotColor = 'bg-neutral-500';
+
+      if (status === 'จัดสรรแล้ว') {
+        styles = 'bg-[#ECFDF3] text-[#027A48] border-[#A6F4C5]';
+        dotColor = 'bg-[#12B76A]';
+      } else if (status === 'กำลังจัดสรร' || status === 'รอตรวจสอบ') {
+        styles = 'bg-[#FFFAEB] text-[#B54708] border-[#FEDF89]';
+        dotColor = 'bg-[#F79009]';
+      } else if (status === 'ส่งคำร้องใน ddoc แล้ว') {
+        styles = 'bg-[#F4EBFF] text-[#6941C6] border-[#D6BBFB]';
+        dotColor = 'bg-[#7F56D9]';
+      } else if (status === 'แบบร่าง') {
+        styles = 'bg-[#F2F4F7] text-[#344054] border-[#EAECF0]';
+        dotColor = 'bg-[#667085]';
+      }
+
+      return `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border ${styles} whitespace-nowrap">
+          <span class="w-1.5 h-1.5 rounded-full ${dotColor}"></span>
+          ${status}
+        </span>
+      `;
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. MASTER SCREEN ROUTER
+    // -----------------------------------------------------------------------
+    function renderCurrentView() {
+      const container = document.getElementById('main-content');
+      if (!container) return;
+
+      if (currentRoute === 'email') {
+        container.className = 'flex-1 min-w-0 p-3 sm:p-5 max-w-[1440px] mx-auto w-full';
+      } else {
+        container.className = 'flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-[1440px] mx-auto w-full';
+      }
+
+      switch (currentRoute) {
+        case 'home':
+          container.innerHTML = renderHomeScreen();
+          break;
+        case 'list':
+          container.innerHTML = renderListScreen();
+          break;
+        case 'create':
+          container.innerHTML = renderWizardScreen();
+          break;
+        case 'success':
+          container.innerHTML = renderSuccessScreen();
+          break;
+        case 'email':
+          container.innerHTML = renderEmailSimulatorScreen();
+          break;
+        case 'credential':
+          container.innerHTML = renderCredentialScreen();
+          break;
+        case 'contact':
+          container.innerHTML = renderContactScreen();
+          break;
+        default:
+          container.innerHTML = renderHomeScreen();
+      }
+
+      if (window.lucide) {
+        lucide.createIcons();
+      }
+    }
+
+    // =======================================================================
+    // SCREEN 1: หน้าหลัก (PDF Page 1)
+    // =======================================================================
+    function renderHomeScreen() {
+      const activeReq = requestsList.find(r => r.id === selectedDashboardReqId) || requestsList[0];
+      const currentStep = activeReq ? activeReq.timelineStep : 3;
+
+      const completedInList = requestsList.filter(r => r.status === 'จัดสรรแล้ว').length;
+      const inProgressInList = requestsList.filter(r => ['กำลังจัดสรร', 'รอตรวจสอบ', 'ส่งคำร้องใน ddoc แล้ว'].includes(r.status)).length;
+
+      const totalCount = kpiBaseAdjustment.totalOffset + requestsList.length;
+      const completedCount = kpiBaseAdjustment.completedOffset + completedInList;
+      const inProgressCount = kpiBaseAdjustment.inProgressOffset + inProgressInList;
+
+      const stepsData = activeReq ? activeReq.timelineHistory : [];
+
+      return `
+        <div class="space-y-6 animate-view">
+          <!-- Hero Card -->
+          <section class="bg-white rounded-xl border border-neutral-200 shadow-lumina-sm p-6 sm:p-8 relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-72 h-72 bg-pea-purpleLight/50 rounded-full blur-3xl -mr-20 -mt-20 pointer-events-none"></div>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center relative z-10">
+              <div class="lg:col-span-7 space-y-4">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-pea-purpleLight text-pea-purple text-xs font-semibold border border-pea-purpleBorder">
+                  <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+                  <span>PEA Digital Product & DevSecOps Portal</span>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-bold text-neutral-900 tracking-tight leading-snug">
+                  ยินดีต้อนรับสู่ <span class="text-pea-purple">DevSecOps Platform</span>
+                </h1>
+                <div class="w-20 h-1 rounded-full bg-gradient-to-r from-pea-purple to-pea-gold"></div>
+                <p class="text-sm sm:text-base text-neutral-600 max-w-xl leading-relaxed">
+                  ระบบคำร้องขอใช้ทรัพยากรของ กฟภ. เพื่อพัฒนาผลิตภัณฑ์ดิจิทัล ครอบคลุมการขอสร้าง Repository, Database, Environment (DEV/UAT/PROD) และการกำหนดสิทธิ์ทีมพัฒนาแบบครบวงจร
+                </p>
+                <div class="pt-2 flex flex-wrap items-center gap-3">
+                  <button onclick="startNewRequest()" class="inline-flex items-center gap-2.5 px-5 py-3 rounded-lg text-sm font-semibold text-white bg-pea-purple hover:bg-pea-purpleHover active:bg-pea-purpleActive shadow-lumina-sm transition-all transform hover:-translate-y-0.5">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span>สร้างคำร้อง</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                  </button>
+                  <button onclick="navigateTo('list')" class="inline-flex items-center gap-2 px-4 py-3 rounded-lg text-sm font-medium text-neutral-700 bg-white border border-neutral-300 hover:bg-neutral-50 transition">
+                    <i data-lucide="list-checks" class="w-4 h-4 text-pea-purple"></i>
+                    <span>ติดตามสถานะคำร้อง</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- DevSecOps Vector Illustration -->
+              <div class="lg:col-span-5 flex justify-center lg:justify-end">
+                <div class="w-full max-w-[340px] rounded-xl bg-gradient-to-br from-[#F4EBFF] via-[#FAF8FC] to-[#FEF3C7]/40 border border-pea-purpleBorder/60 p-4 shadow-lumina-xs">
+                  <svg viewBox="0 0 320 200" class="w-full h-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="12" y="14" width="296" height="172" rx="12" fill="white" stroke="#E4E7EC" stroke-width="1.5"/>
+                    <circle cx="32" cy="30" r="4" fill="#F87171"/>
+                    <circle cx="46" cy="30" r="4" fill="#FBBF24"/>
+                    <circle cx="60" cy="30" r="4" fill="#34D399"/>
+                    <rect x="80" y="25" width="120" height="10" rx="5" fill="#F2F4F7"/>
+                    <line x1="12" y1="44" x2="308" y2="44" stroke="#E4E7EC" stroke-width="1.2"/>
+                    <rect x="108" y="62" width="104" height="58" rx="10" fill="#F4EBFF" stroke="#6E2C8B" stroke-width="1.8"/>
+                    <path d="M160 73L146 79V89C146 98.2 152 106.7 160 109C168 106.7 174 98.2 174 89V79L160 73Z" fill="#6E2C8B"/>
+                    <path d="M155 90L158.5 93.5L166 86" stroke="#FDE68A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M76 91H108" stroke="#9E77ED" stroke-width="2" stroke-dasharray="4 3"/>
+                    <path d="M212 91H244" stroke="#D4A017" stroke-width="2" stroke-dasharray="4 3"/>
+                    <path d="M160 120V142" stroke="#6E2C8B" stroke-width="2"/>
+                    <rect x="28" y="68" width="48" height="46" rx="8" fill="#FAF8FC" stroke="#D0D5DD" stroke-width="1.5"/>
+                    <path d="M46 86L40 91L46 96M58 86L64 91L58 96M54 84L50 98" stroke="#6E2C8B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    <rect x="244" y="68" width="48" height="46" rx="8" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.5"/>
+                    <ellipse cx="268" cy="83" rx="11" ry="4" fill="#D4A017"/>
+                    <path d="M257 83V91C257 93.2 261.9 95 268 95C274.1 95 279 93.2 279 91V83" stroke="#B45309" stroke-width="1.5"/>
+                    <path d="M257 91V99C257 101.2 261.9 103 268 103C274.1 103 279 101.2 279 99V91" stroke="#B45309" stroke-width="1.5"/>
+                    <rect x="44" y="142" width="68" height="26" rx="6" fill="#ECFDF3" stroke="#A6F4C5"/>
+                    <text x="78" y="159" text-anchor="middle" fill="#027A48" font-size="10" font-weight="700" font-family="Inter, sans-serif">DEV OK</text>
+                    <rect x="126" y="142" width="68" height="26" rx="6" fill="#F4EBFF" stroke="#D6BBFB"/>
+                    <text x="160" y="159" text-anchor="middle" fill="#6E2C8B" font-size="10" font-weight="700" font-family="Inter, sans-serif">UAT READY</text>
+                    <rect x="208" y="142" width="68" height="26" rx="6" fill="#FEF3C7" stroke="#FDE68A"/>
+                    <text x="242" y="159" text-anchor="middle" fill="#92400E" font-size="10" font-weight="700" font-family="Inter, sans-serif">PROD</text>
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Timeline Progress Section -->
+          <section class="bg-white rounded-xl border border-neutral-200 shadow-lumina-sm p-6 sm:p-8">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+              <div>
+                <h2 class="text-lg sm:text-xl font-bold text-neutral-900">Timeline Progress</h2>
+                <p class="text-xs text-neutral-500 mt-0.5">ติดตามความคืบหน้าการพิจารณาและจัดสรรทรัพยากรแบบเรียลไทม์</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <select onchange="changeDashboardTimelineRequest(this.value)" class="lumina-input text-xs font-medium bg-neutral-50 w-64">
+                  ${requestsList.map(r => `
+                    <option value="${r.id}" ${r.id === activeReq.id ? 'selected' : ''}>
+                      ${r.id} : ${r.shortName} (${r.status})
+                    </option>
+                  `).join('')}
+                </select>
+                ${activeReq.timelineStep < 5 ? `
+                  <button onclick="simulateAdvanceTimeline('${activeReq.id}')" title="จำลองการขยับสถานะขั้นถัดไป (สำหรับทดสอบ UX)" class="px-3 py-2 rounded-lg text-xs font-semibold text-pea-purple bg-pea-purpleLight border border-pea-purpleBorder hover:bg-purple-200/60 transition inline-flex items-center gap-1.5">
+                    <i data-lucide="fast-forward" class="w-3.5 h-3.5"></i>
+                    <span>จำลองขั้นถัดไป</span>
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+
+            <div class="overflow-x-auto pb-2">
+              <div class="min-w-[680px] max-w-4xl mx-auto px-4">
+                <div class="relative flex items-start justify-between">
+                  ${stepsData.map((s, idx) => {
+                    const isCompleted = s.step < currentStep || (currentStep === 5 && s.step === 5 && activeReq.status === 'จัดสรรแล้ว');
+                    const isCurrent = s.step === currentStep && !isCompleted;
+                    const isLast = idx === stepsData.length - 1;
+                    const lineBg = s.step < currentStep ? 'bg-pea-purple' : 'bg-neutral-200';
+
+                    return `
+                      <div class="flex-1 flex flex-col items-center relative">
+                        ${!isLast ? `<div class="absolute top-5 left-1/2 w-full h-[3px] ${lineBg} transition-colors duration-300 z-0"></div>` : ''}
+                        <div class="relative z-10 w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm transition-all
+                          ${isCompleted
+                            ? 'bg-pea-purple text-white shadow-sm'
+                            : isCurrent
+                              ? 'bg-white text-pea-purple border-2 border-pea-purple ring-4 ring-pea-purpleLight shadow-sm'
+                              : 'bg-white text-neutral-500 border-2 border-neutral-300'
+                          }">
+                          ${isCompleted ? '<i data-lucide="check" class="w-5 h-5 stroke-[2.5]"></i>' : s.step}
+                        </div>
+                        <div class="mt-3 text-center px-1">
+                          <div class="text-xs sm:text-sm font-semibold ${isCompleted || isCurrent ? 'text-neutral-900' : 'text-neutral-500'}">
+                            ${s.title}
+                          </div>
+                          ${(isCompleted || isCurrent) && s.actor !== '-' ? `
+                            <div class="mt-2 inline-flex flex-col items-center gap-1 px-2.5 py-1.5 rounded-lg bg-pea-canvas border border-neutral-200/80 text-[11px] text-neutral-600">
+                              <span class="inline-flex items-center gap-1 font-medium text-neutral-700">
+                                <i data-lucide="user" class="w-3 h-3 text-pea-purple"></i>
+                                ${s.actor}
+                              </span>
+                              <span class="inline-flex items-center gap-1 text-neutral-500">
+                                <i data-lucide="calendar" class="w-3 h-3 text-neutral-400"></i>
+                                ${s.date}
+                              </span>
+                            </div>
+                          ` : `<div class="mt-2 text-[11px] text-neutral-400">รอดำเนินการ</div>`}
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 4 KPI Cards -->
+          <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
+            <div onclick="navigateTo('list')" class="cursor-pointer bg-white rounded-xl border border-neutral-200 shadow-lumina-sm p-5 flex items-center gap-4 hover:border-pea-purpleBorder hover:shadow-lumina-md transition">
+              <div class="w-12 h-12 rounded-xl bg-pea-purpleLight text-pea-purple flex items-center justify-center shrink-0">
+                <i data-lucide="folder-kanban" class="w-6 h-6"></i>
+              </div>
+              <div>
+                <p class="text-xs font-medium text-neutral-500">จำนวนคำร้องทั้งหมด</p>
+                <p class="text-2xl font-bold text-neutral-900 mt-0.5">${totalCount} <span class="text-sm font-semibold text-neutral-600">รายการ</span></p>
+              </div>
+            </div>
+
+            <div onclick="filterListFromDashboard('จัดสรรแล้ว')" class="cursor-pointer bg-white rounded-xl border border-neutral-200 shadow-lumina-sm p-5 flex items-center gap-4 hover:border-emerald-300 hover:shadow-lumina-md transition">
+              <div class="w-12 h-12 rounded-xl bg-[#ECFDF3] text-[#027A48] flex items-center justify-center shrink-0">
+                <i data-lucide="check-circle-2" class="w-6 h-6"></i>
+              </div>
+              <div>
+                <p class="text-xs font-medium text-neutral-500">คำร้องที่ดำเนินการแล้ว</p>
+                <p class="text-2xl font-bold text-neutral-900 mt-0.5">${completedCount} <span class="text-sm font-semibold text-neutral-600">รายการ</span></p>
+              </div>
+            </div>
+
+            <div onclick="filterListFromDashboard('กำลังจัดสรร')" class="cursor-pointer bg-white rounded-xl border border-neutral-200 shadow-lumina-sm p-5 flex items-center gap-4 hover:border-amber-300 hover:shadow-lumina-md transition">
+              <div class="w-12 h-12 rounded-xl bg-[#FFFAEB] text-[#B54708] flex items-center justify-center shrink-0">
+                <i data-lucide="clock" class="w-6 h-6"></i>
+              </div>
+              <div>
+                <p class="text-xs font-medium text-neutral-500">อยู่ระหว่างการดำเนินการ</p>
+                <p class="text-2xl font-bold text-neutral-900 mt-0.5">${inProgressCount} <span class="text-sm font-semibold text-neutral-600">รายการ</span></p>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-xl border border-neutral-200 shadow-lumina-sm p-5 flex items-center gap-4">
+              <div class="w-12 h-12 rounded-xl bg-pea-goldLight text-amber-800 flex items-center justify-center shrink-0">
+                <i data-lucide="timer" class="w-6 h-6"></i>
+              </div>
+              <div>
+                <p class="text-xs font-medium text-neutral-500">เฉลี่ยเวลาในการดำเนินการ</p>
+                <p class="text-2xl font-bold text-neutral-900 mt-0.5">3 <span class="text-sm font-semibold text-neutral-600">วัน</span></p>
+              </div>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function changeDashboardTimelineRequest(reqId) {
+      selectedDashboardReqId = reqId;
+      renderCurrentView();
+    }
+
+    function simulateAdvanceTimeline(reqId) {
+      const req = requestsList.find(r => r.id === reqId);
+      if (!req || req.timelineStep >= 5) return;
+      req.timelineStep += 1;
+      const stepMap = {
+        2: { status: 'ส่งคำร้องใน ddoc แล้ว', actor: 'ระบบ DDOC', date: '09/12/2026' },
+        3: { status: 'รอตรวจสอบ', actor: 'นายวิชัย ร.', date: '09/12/2026' },
+        4: { status: 'กำลังจัดสรร', actor: 'ทีม DevSecOps', date: '09/12/2026' },
+        5: { status: 'จัดสรรแล้ว', actor: 'ระบบอัตโนมัติ', date: '09/12/2026' }
+      };
+      const meta = stepMap[req.timelineStep];
+      req.status = meta.status;
+      req.timelineHistory = req.timelineHistory.map(h => {
+        if (h.step === req.timelineStep) {
+          return { ...h, actor: meta.actor, date: meta.date };
+        }
+        return h;
+      });
+      renderCurrentView();
+      showToast(`อัปเดตสถานะ ${req.id} เป็น "${req.status}"`, 'success');
+    }
+
+    function filterListFromDashboard(status) {
+      listStatusFilter = status;
+      navigateTo('list');
+    }
+
+    // =======================================================================
+    // SCREEN 2: รายการคำร้องฯ (PDF Page 2)
+    // =======================================================================
+    function renderListScreen() {
+      const q = listSearchQuery.trim().toLowerCase();
+      const filtered = requestsList.filter(item => {
+        const matchesStatus = listStatusFilter === 'ทั้งหมด' || item.status === listStatusFilter;
+        const matchesQuery = !q ||
+          item.id.toLowerCase().includes(q) ||
+          item.shortName.toLowerCase().includes(q) ||
+          item.fullNameTh.toLowerCase().includes(q) ||
+          item.fullNameEn.toLowerCase().includes(q) ||
+          item.purpose.toLowerCase().includes(q) ||
+          item.departments.some(d => d.toLowerCase().includes(q));
+        return matchesStatus && matchesQuery;
+      });
+
+      const statusFilters = ['ทั้งหมด', 'กำลังจัดสรร', 'จัดสรรแล้ว', 'รอตรวจสอบ', 'ส่งคำร้องใน ddoc แล้ว', 'แบบร่าง'];
+
+      return `
+        <div class="space-y-5 animate-view">
+          <!-- Breadcrumb -->
+          <nav class="flex items-center gap-2 text-xs sm:text-sm text-neutral-500" aria-label="Breadcrumb">
+            <button onclick="navigateTo('home')" class="hover:text-pea-purple inline-flex items-center gap-1 transition">
+              <i data-lucide="home" class="w-3.5 h-3.5"></i>
+              <span>หน้าหลัก</span>
+            </button>
+            <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-neutral-400"></i>
+            <span class="text-neutral-600">รายการคำร้องฯ</span>
+            <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-neutral-400"></i>
+            <span class="font-semibold text-pea-purple">Request Dashboard</span>
+          </nav>
+
+          <!-- Page Header -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-pea-purpleLight text-pea-purple flex items-center justify-center border border-pea-purpleBorder shrink-0">
+                <i data-lucide="server-cog" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h1 class="text-xl sm:text-2xl font-bold text-neutral-900">รายการคำขอทรัพยากรสำหรับพัฒนาผลิตภัณฑ์ Digital</h1>
+                <p class="text-xs sm:text-sm text-neutral-500">ตรวจสอบสถานะ แก้ไขรายละเอียด ดูเอกสาร DDOC และตัวอย่างอีเมลแจ้งเตือน</p>
+              </div>
+            </div>
+            <button onclick="startNewRequest()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold text-white bg-pea-purple hover:bg-pea-purpleHover shadow-lumina-xs transition shrink-0">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>สร้างคำร้องใหม่</span>
+            </button>
+          </div>
+
+          <!-- Table Card -->
+          <div class="bg-white rounded-xl border border-neutral-200 shadow-lumina-sm overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-neutral-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
+              <div class="relative w-full lg:w-80">
+                <i data-lucide="search" class="w-4 h-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input
+                  type="text"
+                  value="${escapeHtml(listSearchQuery)}"
+                  oninput="handleListSearch(this.value)"
+                  placeholder="ค้นหา ID, ชื่อย่อ, ชื่อผลิตภัณฑ์, หน่วยงาน..."
+                  class="lumina-input pl-10"
+                />
+                ${listSearchQuery ? `
+                  <button onclick="handleListSearch('')" class="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-700">
+                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                  </button>
+                ` : ''}
+              </div>
+
+              <div class="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0">
+                ${statusFilters.map(st => {
+                  const active = listStatusFilter === st;
+                  return `
+                    <button onclick="handleListStatusFilter('${st}')" class="px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition
+                      ${active
+                        ? 'bg-pea-purple text-white shadow-lumina-xs'
+                        : 'bg-neutral-50 text-neutral-600 border border-neutral-200 hover:bg-neutral-100'
+                      }">
+                      ${st}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-neutral-50 border-b border-neutral-200 text-xs font-semibold text-neutral-700 uppercase tracking-wider">
+                    <th class="py-3.5 px-4 whitespace-nowrap">ID</th>
+                    <th class="py-3.5 px-4 whitespace-nowrap">ชื่อย่อผลิตภัณฑ์ (ENG.)</th>
+                    <th class="py-3.5 px-4 whitespace-nowrap">ชื่อเต็มผลิตภัณฑ์ (THA.)</th>
+                    <th class="py-3.5 px-4 whitespace-nowrap">หน่วยงานเจ้าของระบบ</th>
+                    <th class="py-3.5 px-4 min-w-[220px]">วัตถุประสงค์</th>
+                    <th class="py-3.5 px-4 whitespace-nowrap">สถานะ</th>
+                    <th class="py-3.5 px-4 text-right whitespace-nowrap">จัดการ</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-neutral-200 text-sm">
+                  ${filtered.length === 0 ? `
+                    <tr>
+                      <td colspan="7" class="py-12 px-4 text-center">
+                        <div class="inline-flex flex-col items-center max-w-sm">
+                          <div class="w-12 h-12 rounded-full bg-neutral-100 text-neutral-400 flex items-center justify-center mb-3">
+                            <i data-lucide="search-x" class="w-6 h-6"></i>
+                          </div>
+                          <p class="text-sm font-semibold text-neutral-900">ไม่พบรายการคำร้องที่ตรงกับเงื่อนไข</p>
+                          <p class="text-xs text-neutral-500 mt-1">ลองเปลี่ยนคำค้นหาหรือล้างตัวกรองสถานะ</p>
+                          <button onclick="resetListFilters()" class="mt-3 px-3.5 py-1.5 rounded-lg text-xs font-medium text-pea-purple bg-pea-purpleLight hover:bg-purple-200/70">
+                            ล้างตัวกรองทั้งหมด
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ` : filtered.map(row => `
+                    <tr class="hover:bg-pea-canvas/80 transition-colors group">
+                      <td class="py-3.5 px-4 font-mono text-xs font-semibold text-pea-purple whitespace-nowrap">
+                        ${row.id}
+                      </td>
+                      <td class="py-3.5 px-4 whitespace-nowrap">
+                        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-neutral-100 text-neutral-800 font-inter border border-neutral-200">
+                          ${escapeHtml(row.shortName)}
+                        </span>
+                      </td>
+                      <td class="py-3.5 px-4 font-medium text-neutral-900">
+                        <div>${escapeHtml(row.fullNameTh)}</div>
+                        <div class="text-xs text-neutral-500 font-inter">${escapeHtml(row.fullNameEn)}</div>
+                      </td>
+                      <td class="py-3.5 px-4">
+                        <div class="flex flex-wrap gap-1.5 max-w-[180px]">
+                          ${row.departments.map(dept => `
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-pea-purpleLight text-pea-purple border border-pea-purpleBorder/70">
+                              ${escapeHtml(dept)}
+                            </span>
+                          `).join('')}
+                        </div>
+                      </td>
+                      <td class="py-3.5 px-4 text-xs text-neutral-600 leading-relaxed max-w-xs">
+                        <p class="line-clamp-2">${escapeHtml(row.purpose)}</p>
+                      </td>
+                      <td class="py-3.5 px-4 whitespace-nowrap">
+                        ${renderStatusBadge(row.status)}
+                      </td>
+                      <td class="py-3.5 px-4 whitespace-nowrap text-right">
+                        <div class="inline-flex items-center justify-end gap-1">
+                          <button onclick="openDdocPreviewById('${row.id}')" title="ดูรายละเอียดและเอกสาร DDOC" class="p-2 rounded-lg text-neutral-500 hover:text-pea-purple hover:bg-pea-purpleLight transition">
+                            <i data-lucide="file-text" class="w-4 h-4"></i>
+                          </button>
+                          <button onclick="editRequest('${row.id}')" title="แก้ไขคำร้อง" class="p-2 rounded-lg text-neutral-500 hover:text-amber-700 hover:bg-amber-50 transition">
+                            <i data-lucide="square-pen" class="w-4 h-4"></i>
+                          </button>
+                          <button onclick="promptDeleteRequest('${row.id}')" title="ลบคำร้อง" class="p-2 rounded-lg text-neutral-500 hover:text-red-600 hover:bg-red-50 transition">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+
+            <div class="px-5 py-3.5 bg-neutral-50 border-t border-neutral-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-neutral-500">
+              <span>แสดงทั้งหมด <strong>${filtered.length}</strong> จาก <strong>${requestsList.length}</strong> รายการ</span>
+              <span>คลิกไอคอน <i data-lucide="file-text" class="w-3.5 h-3.5 inline text-pea-purple"></i> เพื่อดูตัวอย่างบันทึกข้อความ DDOC</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleListSearch(val) {
+      listSearchQuery = val;
+      renderCurrentView();
+      const input = document.querySelector('#main-content input[type="text"]');
+      if (input) {
+        input.focus();
+        input.setSelectionRange(val.length, val.length);
+      }
+    }
+
+    function handleListStatusFilter(status) {
+      listStatusFilter = status;
+      renderCurrentView();
+    }
+
+    function resetListFilters() {
+      listSearchQuery = '';
+      listStatusFilter = 'ทั้งหมด';
+      renderCurrentView();
+    }
+
+    // =======================================================================
+    // SCREEN 3–8: 6-STEP PROGRESSIVE WIZARD (PDF Pages 3–8)
+    // =======================================================================
+    function renderWizardScreen() {
+      const currentMeta = WIZARD_STEPS[wizardStep - 1];
+      let stepBodyHtml = '';
+
+      if (wizardStep === 1) stepBodyHtml = renderStep1Product();
+      else if (wizardStep === 2) stepBodyHtml = renderStep2ProductOwners();
+      else if (wizardStep === 3) stepBodyHtml = renderStep3DevDetails();
+      else if (wizardStep === 4) stepBodyHtml = renderStep4Developers();
+      else if (wizardStep === 5) stepBodyHtml = renderStep5Approver();
+      else if (wizardStep === 6) stepBodyHtml = renderStep6Review();
+
+      return `
+        <div class="space-y-6 animate-view pb-12 max-w-5xl mx-auto">
+          <!-- Wizard Top Title Bar -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <button onclick="navigateTo('list')" title="กลับไปหน้ารายการคำร้องฯ" class="w-9 h-9 rounded-full border border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-50 hover:text-pea-purple flex items-center justify-center transition shadow-lumina-xs shrink-0">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+              </button>
+              <div>
+                <h1 class="text-xl sm:text-2xl font-bold text-neutral-900">
+                  ${formState.editingId ? `แก้ไขคำขอใช้ทรัพยากร (${formState.editingId})` : 'สร้างคำขอใช้ทรัพยากร'}
+                </h1>
+                <p class="text-xs sm:text-sm text-neutral-500">
+                  ขั้นตอนที่ ${wizardStep} จาก 6: <strong class="text-pea-purple">${currentMeta.title}</strong>
+                  ${currentMeta.nextLabel ? `<span class="mx-1.5 text-neutral-300">•</span><span class="text-neutral-500">ถัดไป: ${currentMeta.nextLabel}</span>` : ''}
+                </p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+              ${returnToReviewAfterEdit && wizardStep < 6 ? `
+                <button onclick="jumpToWizardStep(6)" class="px-3.5 py-2 rounded-lg text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-300 hover:bg-emerald-100 transition inline-flex items-center gap-1.5">
+                  <i data-lucide="corner-up-right" class="w-3.5 h-3.5"></i>
+                  <span>กลับหน้าตรวจสอบ (ขั้นตอน 6)</span>
+                </button>
+              ` : ''}
+              <button onclick="fillDemoRequestData()" class="px-3.5 py-2 rounded-lg text-xs font-semibold text-pea-purple bg-pea-purpleLight border border-pea-purpleBorder hover:bg-purple-200/70 transition inline-flex items-center gap-1.5">
+                <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>
+                <span>เติมตัวอย่างข้อมูล</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Horizontal 6-Step Progress Stepper Card -->
+          <div class="bg-white rounded-xl border border-neutral-200 shadow-lumina-xs px-4 py-4 sm:px-6">
+            <div class="overflow-x-auto">
+              <div class="min-w-[600px] flex items-center justify-between">
+                ${WIZARD_STEPS.map((st, idx) => {
+                  const isDone = st.id < wizardStep;
+                  const isActive = st.id === wizardStep;
+                  const isLast = idx === WIZARD_STEPS.length - 1;
+                  return `
+                    <div class="flex-1 flex items-center">
+                      <button onclick="jumpToWizardStep(${st.id})" class="flex flex-col items-center group focus:outline-none shrink-0 w-24">
+                        <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all
+                          ${isDone
+                            ? 'bg-pea-purple text-white shadow-lumina-xs'
+                            : isActive
+                              ? 'bg-white text-pea-purple border-2 border-pea-purple ring-4 ring-pea-purpleLight'
+                              : 'bg-neutral-100 text-neutral-500 border border-neutral-300 group-hover:border-pea-purpleBorder'
+                          }">
+                          ${isDone ? '<i data-lucide="check" class="w-4 h-4 stroke-[2.5]"></i>' : st.id}
+                        </div>
+                        <span class="mt-1.5 text-[11px] font-medium text-center leading-tight
+                          ${isActive ? 'text-pea-purple font-semibold' : isDone ? 'text-neutral-800' : 'text-neutral-500'}">
+                          ${st.shortTitle}
+                        </span>
+                      </button>
+                      ${!isLast ? `
+                        <div class="flex-1 h-[2px] -mt-5 mx-1 ${isDone ? 'bg-pea-purple' : 'bg-neutral-200'} transition-colors"></div>
+                      ` : ''}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Active Step Content -->
+          <div>
+            ${stepBodyHtml}
+          </div>
+
+          <!-- Persistent Wizard Bottom Action Bar (PDF Pages 3–8) -->
+          <div class="sticky bottom-3 z-10 bg-white/95 backdrop-blur-sm rounded-xl border border-neutral-200 shadow-lumina-md px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              ${wizardStep > 1 ? `
+                <button onclick="prevWizardStep()" class="px-4 py-2.5 rounded-lg text-sm font-medium text-neutral-700 bg-white border border-neutral-300 hover:bg-neutral-50 transition inline-flex items-center gap-1.5">
+                  <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                  <span>กลับ</span>
+                </button>
+              ` : `
+                <button onclick="navigateTo('list')" class="px-4 py-2.5 rounded-lg text-sm font-medium text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100 rounded-lg transition">
+                  ยกเลิก
+                </button>
+              `}
+            </div>
+
+            <div class="flex items-center gap-2.5">
+              <button onclick="saveRequestAsDraft()" class="px-4 py-2.5 rounded-lg text-sm font-medium text-neutral-700 bg-white border border-neutral-300 hover:bg-neutral-50 shadow-lumina-xs transition inline-flex items-center gap-1.5">
+                <i data-lucide="save" class="w-4 h-4 text-neutral-500"></i>
+                <span>บันทึกแบบร่าง</span>
+              </button>
+
+              ${wizardStep < 6 ? `
+                <button onclick="nextWizardStep()" class="px-6 py-2.5 rounded-lg text-sm font-semibold text-white bg-pea-purple hover:bg-pea-purpleHover active:bg-pea-purpleActive shadow-lumina-sm transition inline-flex items-center gap-1.5">
+                  <span>ถัดไป</span>
+                  <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </button>
+              ` : `
+                <button onclick="submitFinalWizardRequest()" class="px-7 py-2.5 rounded-lg text-sm font-semibold text-white bg-pea-purple hover:bg-pea-purpleHover active:bg-pea-purpleActive shadow-lumina-sm transition inline-flex items-center gap-2">
+                  <i data-lucide="send" class="w-4 h-4"></i>
+                  <span>ส่งคำขอ</span>
+                  <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </button>
+              `}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- STEP 1: รายละเอียดผลิตภัณฑ์ (PDF Page 3) ---
+    function renderStep1Product() {
+      return `
+        <section class="bg-white rounded-xl border border-neutral-200 shadow-lumina-sm p-6 sm:p-7 space-y-6">
+          <div class="flex items-center justify-between border-b border-neutral-100 pb-4">
+            <div class="flex items-center gap-2.5">
+              <span class="w-1.5 h-6 rounded-full bg-pea-purple"></span>
+              <div>
+                <h2 class="text-lg font-bold text-neutral-900">1. รายละเอียดผลิตภัณฑ์</h2>
+                <p class="text-xs text-neutral-500">ระบุชื่อ ขอบเขต วัตถุประสงค์ และรูปแบบการพัฒนาระบบดิจิทัล</p>
+              </div>
+            </div>
+            <span class="text-xs text-red-500 font-medium">* จำเป็นต้องกรอก</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div>
+              <label class="block text-sm font-medium text-neutral-700 mb-1.5">
+                ชื่อย่อ (ENG) <span class="text-red-500">*</span>
+              </label>
+              <input
+                type="text"
+                value="${escapeHtml(formState.shortName)}"
+                oninput="formState.shortName = this.value"
+                placeholder="เช่น ddoc, pea-iot"
+                class="lumina-input font-inter"
+              />
+              <p class="text-[11px] text-neutral-500 mt-1">ใช้ตัวอักษรภาษาอังกฤษตัวพิมพ์เล็กและขีดกลาง (-) เพื่อนำไปตั้งชื่อ Git Repo</p>
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-neutral-700 mb-1.5">
+                ชื่อเต็ม (THA) <span class="text-red-500">*</span>
+              </label>
+              <input
+                type="text"
+                value="${escapeHtml(formState.fullNameTh)}"
+                oninput="formState.fullNameTh = this.value"
+                placeholder="เช่น ระบบสารบรรณอิเล็กทรอนิกส์"
+                class="lumina-input"
+              />
+            </div>
+
+            <div class="md:col-span-2">
+              <label class="block text-sm font-medium text-neutral-700 mb-1.5">
+                ชื่อเต็ม (ENG)
+              </label>
+              <input
+                type="text"
+                value="${escapeHtml(formState.fullNameEn)}"
+                oninput="formState.fullNameEn = this.value"
+                placeholder="เช่น Enterprise Document Control System"
+                class="lumina-input font-inter"
+              />
+            </div>
+
+            <div class="md:col-span-2">
+              <label class="block text-sm font-medium text-neutral-700 mb-1.5">
+                รายละเอียด
+              </label>
+              <textarea
+                rows="2"
+                oninput="formState.description = this.value"
+                placeholder="อธิบายว่าเป็นระบบเกี่ยวกับอะไร มีกลุ่มผู้ใช้งานหลักคือใคร"
+                class="lumina-input"
+              >${escapeHtml(formState.description)}</textarea>
+              <p class="text-[11px] text-neutral-500 mt-1">Hint: อธิบายว่าเป็นระบบเกี่ยวกับอะไร</p>
+            </div>
+
+            <div class="md:col-span-2">
+              <label class="block text-sm font-medium text-neutral-700 mb-1.5">
+                วัตถุประสงค์ในการพัฒนา
+              </label>
+              <textarea
+                rows="2"
+                oninput="formState.purpose = this.value"
+                placeholder="เช่น เพื่อช่วยลดขั้นตอนการทำงาน ลดการใช้กระดาษ และติดตามสถานะได้แบบ Real-time"
+                class="lumina-input"
+              >${escapeHtml(formState.purpose)}</textarea>
+            </div>
+          </div>
+
+          <hr class="border-neutral-100" />
+
+          <!-- Radio Cards Row: ประเภทการพัฒนา & ประเภทผลิตภัณฑ์ -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div>
+              <label class="block text-sm font-semibold text-neutral-800 mb-2.5">ประเภทการพัฒนา</label>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                ${[
+                  { val: 'พัฒนาเอง', desc: 'พัฒนาโดยทีมบุคลากรภายใน กฟภ.', icon: 'building-2' },
+                  { val: 'พัฒนากับบริษัทข้างนอก (Outsource)', desc: 'ร่วมพัฒนากับผู้รับจ้างภายนอก', icon: 'handshake' }
+                ].map(opt => {
+                  const selected = formState.devType === opt.val;
+                  return `
+                    <label class="lumina-choice-card ${selected ? 'selected' : ''} p-3.5 cursor-pointer flex items-start gap-3">
+                      <input type="radio" name="devType" value="${opt.val}" ${selected ? 'checked' : ''} onchange="formState.devType = this.value; renderCurrentView();" class="mt-0.5 w-4 h-4 text-pea-purple focus:ring-pea-purple" />
+                      <div>
+                        <div class="text-sm font-semibold text-neutral-900 leading-snug">${opt.val}</div>
+                        <div class="text-[11px] text-neutral-500 mt-0.5">${opt.desc}</div>
+                      </div>
+                    </label>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-sm font-semibold text-neutral-800 mb-2.5">ประเภทผลิตภัณฑ์</label>
+              <div class="grid grid-cols-3 gap-3">
+                ${[
+                  { val: 'Website', icon: 'globe' },
+                  { val: 'App', icon: 'smartphone' },
+                  { val: 'Both', icon: 'monitor-smartphone' }
+                ].map(pt => {
+                  const selected = formState.productType === pt.val;
+                  return `
+                    <label class="lumina-choice-card ${selected ? 'selected' : ''} p-3.5 cursor-pointer flex flex-col items-center justify-center text-center gap-1.5">
+                      <input type="radio" name="productType" value="${pt.val}" ${selected ? 'checked' : ''} onchange="formState.productType = this.value; renderCurrentView();" class="sr-only" />
+                      <i data-lucide="${pt.icon}" class="w-5 h-5 ${selected ? 'text-pea-purple' : 'text-neutral-500'}"></i>
+                      <span class="text-sm font-semibold font-inter ${selected ? 'text-pea-purple' : 'text-neutral-800'}">${pt.val}</span>
+                    </label>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    // --- STEP 2: เจ้าของผลิตภัณฑ์ (Product Owner) — Card Repeater (PDF Page 4) ---
+    function renderStep2ProductOwners() {
+      return `
+        <section class="space-y-4">
+          <div class="bg-white rounded-xl border border-neutral-200 shadow-lumina-sm p-6 space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-neutral-100 pb-4">
+              <div class="flex items-center gap-2.5">
+                <span class="w-1.5 h-6 rounded-full bg-pea-purple"></span>
+                <div>
+                  <h2 class="text-lg font-bold text-neutral-900">2. เจ้าของผลิตภัณฑ์ (Product Owner)</h2>
+                  <p class="text-xs text-neutral-500">เลือกชื่อพนักงาน กฟภ. ระบบจะเติมรหัสพนักงาน หน่วยงาน และอีเมลให้อัตโนมัติ</p>
+                </div>
+              </div>
+              <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-pea-purpleLight text-pea-purple border border-pea-purpleBorder">
+                ทั้งหมด ${formState.pos.length} คน
+              </span>
+            </div>
+
+            <div class="space-y-4">
+              ${formState.pos.map((po, idx) => `
+                <div class="rounded-xl border border-neutral-200 bg-pea-canvas/60 p-5 space-y-4 transition hover:border-pea-purpleBorder">
+                  <div class="flex items-center justify-between border-b border-neutral-200/80 pb-3">
+                    <div class="flex items-center gap-2.5">
+                      <span class="w-7 h-7 rounded-full bg-pea-purple text-white text-xs font-bold flex items-center justify-center">${idx + 1}</span>
+                      <h3 class="text-sm sm:text-base font-bold text-neutral-900">เจ้าของผลิตภัณฑ์คนที่ ${idx + 1}</h3>
+                      <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${po.role === 'หลัก' ? 'bg-pea-purpleLight text-pea-purple border border-pea-purpleBorder' : 'bg-neutral-100 text-neutral-700 border border-neutral-200'}">
+                        ผู้รับผิดชอบ${po.role}
+                      </span>
+                    </div>
+                    ${formState.pos.length > 1 ? `
+                      <button onclick="removePoRow(${idx})" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium text-red-600 hover:bg-red-50 transition">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        <span>ลบ</span>
+                      </button>
+                    ` : ''}
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div>
+                      <label class="block text-xs font-semibold text-neutral-700 mb-1.5">พนักงาน <span class="text-red-500">*</span></label>
+                      <select onchange="handlePoEmployeeSelect(${idx}, this.value)" class="lumina-input">
+                        <option value="">-- ค้นหา / เลือกพนักงาน --</option>
+                        ${PEA_EMPLOYEES.map(emp => `
+                          <option value="${emp.id}" ${po.empId === emp.id ? 'selected' : ''}>${emp.name} (${emp.dept})</option>
+                        `).join('')}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label class="block text-xs font-semibold text-neutral-700 mb-1.5">หน่วยงาน</label>
+                      <input type="text" value="${escapeHtml(po.dept)}" oninput="formState.pos[${idx}].dept = this.value" placeholder="เติมอัตโนมัติ" class="lumina-input lumina-input-readonly" />
+                    </div>
+
+                    <div>
+                      <label class="block text-xs font-semibold text-neutral-700 mb-1.5">รหัสพนักงาน</label>
+                      <input type="text" value="${escapeHtml(po.empId)}" oninput="formState.pos[${idx}].empId = this.value" placeholder="เติมอัตโนมัติ" class="lumina-input lumina-input-readonly font-mono" />
+                    </div>
+
+                    <div>
+                      <label class="block text-xs font-semibold text-neutral-700 mb-1.5">เบอร์โทรติดต่อ</label>
+                      <input type="text" value="${escapeHtml(po.phone)}" oninput="formState.pos[${idx}].phone = this.value" placeholder="เช่น 6810" class="lumina-input" />
+                    </div>
+
+                    <div>
+                      <label class="block text-xs font-semibold text-neutral-700 mb-1.5">Email</label>
+                      <input type="email" value="${escapeHtml(po.email)}" oninput="formState.pos[${idx}].email = this.value" placeholder="name@pea.co.th" class="lumina-input lumina-input-readonly font-inter" />
+                    </div>
+
+                    <div>
+                      <label class="block text-xs font-semibold text-neutral-700 mb-1.5">ความรับผิดชอบ</label>
+                      <select onchange="formState.pos[${idx}].role = this.value; renderCurrentView();" class="lumina-input">
+                        <option value="หลัก" ${po.role === 'หลัก' ? 'selected' : ''}>หลัก (Primary PO)</option>
+                        <option value="รอง" ${po.role === 'รอง' ? 'selected' : ''}>รอง (Co-PO)</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <button onclick="addPoRow()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold text-pea-purple bg-pea-purpleLight border border-dashed border-pea-purple hover:bg-purple-200/60 transition">
+              <i data-lucide="plus-circle" class="w-4 h-4"></i>
+              <span>เพิ่มเจ้าของผลิตภัณฑ์</span>
+            </button>
+          </div>
+        </section>
+      `;
+    }
+
+    // --- STEP 3: รายละเอียดการพัฒนา (PDF Page 5 — Includes Framework Version + Card Repeaters) ---
+    function renderStep3DevDetails() {
+      const allServiceTypes = ['Frontend', 'Backend', 'Database', 'API', 'Full Stack', 'Mobile', 'Utility'];
+      const codeServiceTypes = allServiceTypes.filter(s => s !== 'Database' && formState.selectedServices.includes(s));
+      const hasDatabase = formState.selectedServices.includes('Database');
+      const languages = ['JavaScript', 'TypeScript', 'Python', 'Go', 'Java', 'C#', 'Dart', 'Swift'];
+      const frameworks = Object.keys(FRAMEWORK_VERSIONS);
+
+      return `
+        <section class="bg-white rounded-xl border border-neutral-200 shadow-lumina-sm p-6 space-y-6">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-neutral-100 pb-4">
+            <div class="flex items-center gap-2.5">
+              <span class="w-1.5 h-6 rounded-full bg-pea-purple"></span>
+              <div>
+                <h2 class="text-lg font-bold text-neutral-900">3. รายละเอียดการพัฒนา</h2>
+                <p class="text-xs text-neutral-500">เลือก Service, ระบุ Git Repository, ภาษา, Framework Version และ Database Environment</p>
+              </div>
+            </div>
+
+            <!-- Import / Export Outsource Actions (PDF Page 5) -->
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="importOutsourceTemplate()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold text-pea-purple bg-pea-purpleLight border border-pea-purpleBorder hover:bg-purple-200/70 transition">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                <span>Import ข้อมูลที่ Outsource กรอก</span>
+              </button>
+              <button onclick="exportOutsourceTemplate()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold text-neutral-700 bg-white border border-neutral-300 hover:bg-neutral-50 transition">
+                <i data-lucide="upload" class="w-3.5 h-3.5 text-neutral-600"></i>
+                <span>Export ให้ Outsource กรอก</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Service Selector Pills -->
+          <div class="p-4 rounded-xl bg-pea-canvas border border-pea-purpleBorder/60 space-y-3">
+            <div class="text-sm font-semibold text-neutral-900 flex items-center gap-2">
+              <i data-lucide="boxes" class="w-4 h-4 text-pea-purple"></i>
+              <span>เลือก Service ที่ใช้ในผลิตภัณฑ์</span>
+            </div>
+            <div class="flex flex-wrap gap-2.5">
+              ${allServiceTypes.map(srv => {
+                const checked = formState.selectedServices.includes(srv);
+                return `
+                  <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium cursor-pointer border transition
+                    ${checked
+                      ? 'bg-pea-purple text-white border-pea-purple shadow-lumina-xs'
+                      : 'bg-white text-neutral-700 border-neutral-300 hover:border-pea-purpleBorder hover:bg-pea-purpleSoft'
+                    }">
+                    <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleServiceType('${srv}')" class="sr-only" />
+                    <i data-lucide="${checked ? 'check-square' : 'square'}" class="w-4 h-4"></i>
+                    <span class="font-inter">${srv}</span>
+                  </label>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Dynamic Code Service Sub-sections -->
+          <div class="space-y-6">
+            ${codeServiceTypes.map((srvType, sIdx) => {
+              const rows = formState.services[srvType] || [];
+              return `
+                <div class="space-y-3 pt-2 ${sIdx > 0 ? 'border-t border-neutral-100' : ''}">
+                  <div class="flex items-center justify-between">
+                    <h3 class="text-base font-bold text-neutral-900 font-inter flex items-center gap-2">
+                      <span class="px-2 py-0.5 rounded-md bg-pea-purpleLight text-pea-purple text-xs">${sIdx + 1}</span>
+                      <span>${srvType}</span>
+                    </h3>
+                    <span class="text-xs text-neutral-500">${rows.length} Service</span>
+                  </div>
+
+                  <div class="space-y-3">
+                    ${rows.map((r, rIdx) => {
+                      const suggestedVersions = FRAMEWORK_VERSIONS[r.framework] || ['-'];
+                      return `
+                        <div class="rounded-xl border border-neutral-200 bg-neutral-50/70 p-4 space-y-3">
+                          <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-pea-purple">ลำดับที่ ${rIdx + 1}</span>
+                            ${rows.length > 1 ? `
+                              <button onclick="removeServiceRow('${srvType}', ${rIdx})" class="inline-flex items-center gap-1 text-xs text-red-600 hover:underline">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                <span>ลบ</span>
+                              </button>
+                            ` : ''}
+                          </div>
+
+                          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+                            <div>
+                              <label class="block text-xs font-medium text-neutral-700 mb-1">Name</label>
+                              <input type="text" value="${escapeHtml(r.name)}" oninput="formState.services['${srvType}'][${rIdx}].name = this.value" placeholder="เช่น ${formState.shortName || 'app'}-${srvType.toLowerCase().slice(0,2)}-1" class="lumina-input text-xs font-inter" />
+                            </div>
+                            <div>
+                              <label class="block text-xs font-medium text-neutral-700 mb-1">Repo Name</label>
+                              <input type="text" value="${escapeHtml(r.repo)}" oninput="formState.services['${srvType}'][${rIdx}].repo = this.value" placeholder="เช่น ${formState.shortName || 'app'}-${srvType.toLowerCase()}" class="lumina-input text-xs font-inter" />
+                            </div>
+                            <div>
+                              <label class="block text-xs font-medium text-neutral-700 mb-1">ภาษา</label>
+                              <select onchange="formState.services['${srvType}'][${rIdx}].lang = this.value" class="lumina-input text-xs font-inter">
+                                ${languages.map(l => `<option value="${l}" ${r.lang === l ? 'selected' : ''}>${l}</option>`).join('')}
+                              </select>
+                            </div>
+                            <div>
+                              <label class="block text-xs font-medium text-neutral-700 mb-1">Framework</label>
+                              <select onchange="handleFrameworkChange('${srvType}', ${rIdx}, this.value)" class="lumina-input text-xs font-inter">
+                                ${frameworks.map(fw => `<option value="${fw}" ${r.framework === fw ? 'selected' : ''}>${fw}</option>`).join('')}
+                              </select>
+                            </div>
+                            <div>
+                              <label class="block text-xs font-medium text-neutral-700 mb-1">
+                                Framework Version
+                              </label>
+                              <input
+                                type="text"
+                                list="fw-ver-${srvType.replace(/\s+/g,'')}-${rIdx}"
+                                value="${escapeHtml(r.frameworkVersion || '')}"
+                                oninput="formState.services['${srvType}'][${rIdx}].frameworkVersion = this.value"
+                                placeholder="เช่น ${suggestedVersions[0]}"
+                                class="lumina-input text-xs font-inter"
+                              />
+                              <datalist id="fw-ver-${srvType.replace(/\s+/g,'')}-${rIdx}">
+                                ${suggestedVersions.map(v => `<option value="${v}"></option>`).join('')}
+                              </datalist>
+                            </div>
+                          </div>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+
+                  <button onclick="addServiceRow('${srvType}')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold text-pea-purple bg-pea-purpleLight/80 border border-pea-purpleBorder hover:bg-pea-purpleLight transition">
+                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                    <span>เพิ่ม ${srvType}</span>
+                  </button>
+                </div>
+              `;
+            }).join('')}
+
+            <!-- Database Sub-section -->
+            ${hasDatabase ? `
+              <div class="space-y-3 pt-4 border-t border-neutral-200">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-base font-bold text-neutral-900 font-inter flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded-md bg-pea-purpleLight text-pea-purple text-xs">${codeServiceTypes.length + 1}</span>
+                    <span>Database</span>
+                  </h3>
+                  <span class="text-xs text-neutral-500">เลือก Environment ที่ต้องการใช้งาน</span>
+                </div>
+
+                <div class="space-y-3">
+                  ${formState.databases.map((db, dIdx) => `
+                    <div class="rounded-xl border border-neutral-200 bg-neutral-50/70 p-4 space-y-3">
+                      <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-pea-purple">ลำดับที่ ${dIdx + 1}</span>
+                        ${formState.databases.length > 1 ? `
+                          <button onclick="removeDbRow(${dIdx})" class="inline-flex items-center gap-1 text-xs text-red-600 hover:underline">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            <span>ลบ</span>
+                          </button>
+                        ` : ''}
+                      </div>
+
+                      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+                        <div>
+                          <label class="block text-xs font-medium text-neutral-700 mb-1">Name</label>
+                          <input type="text" value="${escapeHtml(db.name)}" oninput="formState.databases[${dIdx}].name = this.value" placeholder="เช่น ${formState.shortName || 'app'}db" class="lumina-input text-xs font-inter" />
+                        </div>
+
+                        <div>
+                          <label class="block text-xs font-medium text-neutral-700 mb-1">ประเภท Database</label>
+                          <select onchange="formState.databases[${dIdx}].dbType = this.value" class="lumina-input text-xs font-inter">
+                            ${['PostgreSQL', 'MySQL', 'MongoDB', 'Redis', 'SQL Server', 'Oracle'].map(t => `
+                              <option value="${t}" ${db.dbType === t ? 'selected' : ''}>${t}</option>
+                            `).join('')}
+                          </select>
+                        </div>
+
+                        <div>
+                          <label class="block text-xs font-medium text-neutral-700 mb-1.5">ใช้ใน env ไหน</label>
+                          <div class="flex flex-wrap items-center gap-2">
+                            ${['DEV', 'UAT', 'Production'].map(envName => {
+                              const on = db.env.includes(envName);
+                              return `
+                                <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold font-inter cursor-pointer border transition
+                                  ${on ? 'bg-pea-purpleLight text-pea-purple border-pea-purple' : 'bg-white text-neutral-600 border-neutral-300 hover:bg-neutral-50'}">
+                                  <input type="checkbox" ${on ? 'checked' : ''} onchange="toggleDbEnv(${dIdx}, '${envName}')" class="sr-only" />
+                                  <i data-lucide="${on ? 'check-circle-2' : 'circle'}" class="w-3.5 h-3.5"></i>
+                                  <span>${envName}</span>
+                                </label>
+                              `;
+                            }).join('')}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+
+                <button onclick="addDbRow()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold text-pea-purple bg-pea-purpleLight/80 border border-pea-purpleBorder hover:bg-pea-purpleLight transition">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                  <span>เพิ่ม Database</span>
+                </button>
+              </div>
+            ` : ''}
+          </div>
+        </section>
+      `;
+    }
+
+    // --- STEP 4: นักพัฒนาระบบ (Developer) — Card Repeater (PDF Page 6) ---
+    function renderStep4Developers() {
+      return `
+        <section class="bg-white rounded-xl border border-neutral-200 shadow-lumina-sm p-6 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-neutral-100 pb-4">
+            <div class="flex items-center gap-2.5">
+              <span class="w-1.5 h-6 rounded-full bg-pea-purple"></span>
+              <div>
+                <h2 class="text-lg font-bold text-neutral-900">4. นักพัฒนาระบบ (Developer)</h2>
+                <p class="text-xs text-neutral-500">ระบุรายชื่อผู้พัฒนาทั้งภายใน กฟภ. และ Outsource เพื่อกำหนดสิทธิ์การเข้าถึงทรัพยากร</p>
+              </div>
+            </div>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-pea-purpleLight text-pea-purple border border-pea-purpleBorder">
+              ทั้งหมด ${formState.developers.length} คน
+            </span>
+          </div>
+
+          <div class="space-y-4">
+            ${formState.developers.map((dev, idx) => {
+              const isInternal = dev.type === 'ภายใน';
+              return `
+                <div class="rounded-xl border border-neutral-200 bg-pea-canvas/60 p-5 space-y-4 transition hover:border-pea-purpleBorder">
+                  <div class="flex items-center justify-between border-b border-neutral-200/80 pb-3">
+                    <div class="flex items-center gap-2.5">
+                      <span class="w-7 h-7 rounded-full bg-pea-purple text-white text-xs font-bold flex items-center justify-center">${idx + 1}</span>
+                      <h3 class="text-sm sm:text-base font-bold text-neutral-900">นักพัฒนาระบบคนที่ ${idx + 1}</h3>
+                      <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${isInternal ? 'bg-[#ECFDF3] text-[#027A48] border border-[#A6F4C5]' : 'bg-amber-50 text-amber-800 border border-amber-200'}">
+                        ${dev.type}
+                      </span>
+                    </div>
+                    ${formState.developers.length > 1 ? `
+                      <button onclick="removeDevRow(${idx})" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium text-red-600 hover:bg-red-50 transition">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        <span>ลบ</span>
+                      </button>
+                    ` : ''}
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div>
+                      <label class="block text-xs font-semibold text-neutral-700 mb-1.5">ประเภทนักพัฒนา</label>
+                      <select onchange="handleDevTypeChange(${idx}, this.value)" class="lumina-input">
+                        <option value="ภายใน" ${isInternal ? 'selected' : ''}>ภายใน (พนักงาน กฟภ.)</option>
+                        <option value="ภายนอก (Outsource)" ${!isInternal ? 'selected' : ''}>ภายนอก (Outsource)</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label class="block text-xs font-semibold text-neutral-700 mb-1.5">${isInternal ? 'พนักงาน' : 'ชื่อ-สกุล (Outsource)'}</label>
+                      ${isInternal ? `
+                        <select onchange="handleDevEmployeeSelect(${idx}, this.value)" class="lumina-input">
+                          <option value="">-- เลือกพนักงาน --</option>
+                          ${PEA_EMPLOYEES.map(emp => `
+                            <option value="${emp.id}" ${dev.empId === emp.id ? 'selected' : ''}>${emp.name} (${emp.dept})</option>
+                          `).join('')}
+                        </select>
+                      ` : `
+                        <input type="text" value="${escapeHtml(dev.name)}" oninput="formState.developers[${idx}].name = this.value" placeholder="ระบุชื่อ-นามสกุล" class="lumina-input" />
+                      `}
+                    </div>
+
+                    <div>
+                      <label class="block text-xs font-semibold text-neutral-700 mb-1.5">${isInternal ? 'หน่วยงาน' : 'ชื่อบริษัท'}</label>
+                      <input type="text" value="${escapeHtml(dev.dept)}" oninput="formState.developers[${idx}].dept = this.value" placeholder="${isInternal ? 'เติมอัตโนมัติ' : 'ชื่อบริษัทคู่สัญญา'}" class="lumina-input ${isInternal ? 'lumina-input-readonly' : ''}" />
+                    </div>
+
+                    <div>
+                      <label class="block text-xs font-semibold text-neutral-700 mb-1.5">${isInternal ? 'รหัสพนักงาน' : 'รหัสอ้างอิง / เลขบัตร'}</label>
+                      <input type="text" value="${escapeHtml(dev.empId)}" oninput="formState.developers[${idx}].empId = this.value" placeholder="${isInternal ? 'เติมอัตโนมัติ' : 'เช่น OUT-001'}" class="lumina-input ${isInternal ? 'lumina-input-readonly' : ''} font-mono" />
+                    </div>
+
+                    <div>
+                      <label class="block text-xs font-semibold text-neutral-700 mb-1.5">อีเมล</label>
+                      <input type="email" value="${escapeHtml(dev.email)}" oninput="formState.developers[${idx}].email = this.value" placeholder="email@domain.com" class="lumina-input ${isInternal ? 'lumina-input-readonly' : ''} font-inter" />
+                    </div>
+
+                    <div>
+                      <label class="block text-xs font-semibold text-neutral-700 mb-1.5">เบอร์โทร</label>
+                      <input type="text" value="${escapeHtml(dev.phone)}" oninput="formState.developers[${idx}].phone = this.value" placeholder="เบอร์ติดต่อ" class="lumina-input" />
+                    </div>
+
+                    <div class="sm:col-span-2 lg:col-span-3">
+                      <label class="block text-xs font-semibold text-neutral-700 mb-1.5">หน้าที่ (Role)</label>
+                      <select onchange="formState.developers[${idx}].duty = this.value" class="lumina-input font-inter max-w-md">
+                        ${['Frontend Developer', 'Backend Developer', 'Full Stack Developer', 'Mobile Developer', 'Database Admin', 'DevOps / QA'].map(role => `
+                          <option value="${role}" ${dev.duty === role ? 'selected' : ''}>${role}</option>
+                        `).join('')}
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <button onclick="addDevRow()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold text-pea-purple bg-pea-purpleLight border border-dashed border-pea-purple hover:bg-purple-200/60 transition">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+            <span>เพิ่มนักพัฒนาระบบ</span>
+          </button>
+        </section>
+      `;
+    }
+
+    // --- STEP 5: ยืนยันการสร้างคำขอ (Requester & Approver — PDF Page 7) ---
+    function renderStep5Approver() {
+      return `
+        <section class="bg-white rounded-xl border border-neutral-200 shadow-lumina-sm p-6 sm:p-7 space-y-6">
+          <div class="flex items-center gap-2.5 border-b border-neutral-100 pb-4">
+            <span class="w-1.5 h-6 rounded-full bg-pea-purple"></span>
+            <div>
+              <h2 class="text-lg font-bold text-neutral-900">5. ยืนยันการสร้างคำขอ (ข้อมูลผู้สร้างและสายการอนุมัติ)</h2>
+              <p class="text-xs text-neutral-500">ตรวจสอบข้อมูลผู้สร้างคำขอและกำหนดสายการเสนอลงนามในระบบ DDOC</p>
+            </div>
+          </div>
+
+          <!-- Requester Info -->
+          <div class="space-y-4">
+            <h3 class="text-sm font-bold text-neutral-900 flex items-center gap-2">
+              <i data-lucide="user-circle" class="w-4 h-4 text-pea-purple"></i>
+              <span>ข้อมูลผู้สร้างคำขอ</span>
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-neutral-700 mb-1.5">ผู้สร้างคำขอ</label>
+                <input type="text" value="${escapeHtml(formState.requesterName)}" readonly class="lumina-input lumina-input-readonly font-medium" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-neutral-700 mb-1.5">หน่วยงาน</label>
+                <select onchange="formState.requesterDept = this.value" class="lumina-input">
+                  ${['ฝพจ.', 'กพด.1', 'กพด.2', 'ผวฟ.', 'กบห.'].map(d => `
+                    <option value="${d}" ${formState.requesterDept === d ? 'selected' : ''}>${d}</option>
+                  `).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-neutral-700 mb-1.5">เบอร์โทร</label>
+                <input type="text" value="${escapeHtml(formState.requesterPhone)}" oninput="formState.requesterPhone = this.value" placeholder="เบอร์ภายในหรือมือถือ" class="lumina-input" />
+              </div>
+            </div>
+          </div>
+
+          <hr class="border-neutral-100" />
+
+          <!-- Approver Routing -->
+          <div class="space-y-4">
+            <h3 class="text-sm font-bold text-neutral-900 flex items-center gap-2">
+              <i data-lucide="user-check" class="w-4 h-4 text-pea-purple"></i>
+              <span>ผู้อนุมัติในระบบ DDOC</span>
+            </h3>
+
+            <div>
+              <label class="block text-xs font-semibold text-neutral-700 mb-2">ต้องผ่านผู้พิจารณาก่อนลงนามหรือไม่</label>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-lg">
+                <label class="lumina-choice-card ${formState.needReviewer ? 'selected' : ''} p-3 cursor-pointer flex items-center gap-2.5">
+                  <input type="radio" name="step5-reviewer" ${formState.needReviewer ? 'checked' : ''} onchange="formState.needReviewer = true; renderCurrentView();" class="w-4 h-4 text-pea-purple focus:ring-pea-purple" />
+                  <div>
+                    <div class="text-sm font-semibold text-neutral-900">ผ่าน</div>
+                    <div class="text-[11px] text-neutral-500">เสนอผ่านหัวหน้าแผนก / กองก่อน</div>
+                  </div>
+                </label>
+
+                <label class="lumina-choice-card ${!formState.needReviewer ? 'selected' : ''} p-3 cursor-pointer flex items-center gap-2.5">
+                  <input type="radio" name="step5-reviewer" ${!formState.needReviewer ? 'checked' : ''} onchange="formState.needReviewer = false; renderCurrentView();" class="w-4 h-4 text-pea-purple focus:ring-pea-purple" />
+                  <div>
+                    <div class="text-sm font-semibold text-neutral-900">ไม่ผ่าน</div>
+                    <div class="text-[11px] text-neutral-500">เสนอผู้ลงนาม (อก.) โดยตรง</div>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+              ${formState.needReviewer ? `
+                <div>
+                  <label class="block text-xs font-semibold text-neutral-700 mb-1.5">ผู้ผ่าน (หัวหน้าแผนก / หัวหน้ากอง)</label>
+                  <select onchange="formState.reviewer = this.value; renderCurrentView();" class="lumina-input">
+                    ${[
+                      'นายสมชาย ใจดี (หผ.พด.1)',
+                      'นางสาวพิมพ์ชนก รักษ์ไทย (หผ.พด.2)',
+                      'นายธนากร วงศ์สุวรรณ (กพด.1)'
+                    ].map(rv => `<option value="${rv}" ${formState.reviewer === rv ? 'selected' : ''}>${rv}</option>`).join('')}
+                  </select>
+                </div>
+              ` : ''}
+
+              <div>
+                <label class="block text-xs font-semibold text-neutral-700 mb-1.5">ผู้ลงนาม (อก.)</label>
+                <select onchange="formState.signer = this.value; renderCurrentView();" class="lumina-input">
+                  ${[
+                    'นายวิชัย รัตนากร (อก.พจ.)',
+                    'นางสาวสุภาพร เจริญสุข (อก.วฟ.)',
+                    'นายเกรียงไกร มั่นคง (อก.บห.)'
+                  ].map(sg => `<option value="${sg}" ${formState.signer === sg ? 'selected' : ''}>${sg}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+
+            <!-- Visual Approval Flow Preview -->
+            <div class="mt-4 p-4 rounded-xl bg-pea-canvas border border-pea-purpleBorder/60">
+              <div class="text-xs font-semibold text-pea-purple mb-3 flex items-center gap-1.5">
+                <i data-lucide="git-commit-horizontal" class="w-4 h-4"></i>
+                <span>เส้นทางการส่งเอกสารอนุมัติอัตโนมัติ (DDOC Flow Preview)</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <div class="px-3 py-2 rounded-lg bg-white border border-neutral-200 font-medium text-neutral-800">
+                  1. ${escapeHtml(formState.requesterName)} <span class="text-neutral-400">(${escapeHtml(formState.requesterDept)})</span>
+                </div>
+                <i data-lucide="arrow-right" class="w-4 h-4 text-pea-purple"></i>
+                ${formState.needReviewer ? `
+                  <div class="px-3 py-2 rounded-lg bg-white border border-pea-purpleBorder font-medium text-pea-purple">
+                    2. ผู้ผ่าน: ${escapeHtml(formState.reviewer)}
+                  </div>
+                  <i data-lucide="arrow-right" class="w-4 h-4 text-pea-purple"></i>
+                ` : ''}
+                <div class="px-3 py-2 rounded-lg bg-pea-purpleLight border border-pea-purpleBorder font-semibold text-pea-purple">
+                  ${formState.needReviewer ? '3' : '2'}. ผู้ลงนาม: ${escapeHtml(formState.signer)}
+                </div>
+                <i data-lucide="arrow-right" class="w-4 h-4 text-pea-purple"></i>
+                <div class="px-3 py-2 rounded-lg bg-[#ECFDF3] border border-[#A6F4C5] font-semibold text-[#027A48]">
+                  ทีม DevSecOps จัดสรรทรัพยากร
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    // --- STEP 6: ตรวจสอบข้อมูลทั้งหมดก่อนส่ง (Review & Inline Edit — PDF Page 8) ---
+    function renderStep6Review() {
+      const codeServices = formState.selectedServices.filter(s => s !== 'Database');
+      const hasDb = formState.selectedServices.includes('Database');
+
+      return `
+        <div class="space-y-5">
+          <!-- Review Callout Banner -->
+          <div class="p-4 rounded-xl bg-pea-purpleLight/70 border border-pea-purpleBorder flex items-start gap-3">
+            <div class="w-8 h-8 rounded-lg bg-pea-purple text-white flex items-center justify-center shrink-0 mt-0.5">
+              <i data-lucide="clipboard-check" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-neutral-900">ตรวจสอบความถูกต้องของข้อมูลทั้งหมดก่อนกดส่งคำขอ</h2>
+              <p class="text-xs text-neutral-600 mt-0.5">หากต้องการปรับแก้ส่วนใด สามารถกดปุ่ม <strong>"แก้ไข"</strong> ที่มุมขวาของแต่ละหมวดเพื่อกลับไปแก้ไขและกลับมาหน้านี้ได้ทันที</p>
+            </div>
+          </div>
+
+          <!-- Card 1: รายละเอียดผลิตภัณฑ์ -->
+          <div class="bg-white rounded-xl border border-neutral-200 shadow-lumina-xs overflow-hidden">
+            <div class="px-5 py-3.5 bg-neutral-50 border-b border-neutral-200 flex items-center justify-between">
+              <h3 class="text-sm font-bold text-neutral-900 flex items-center gap-2">
+                <span class="w-5 h-5 rounded-full bg-pea-purple text-white text-[11px] flex items-center justify-center">1</span>
+                <span>รายละเอียดผลิตภัณฑ์</span>
+              </h3>
+              <button onclick="editStepFromReview(1)" class="inline-flex items-center gap-1 px-3 py-1 rounded-lg text-xs font-semibold text-pea-purple bg-white border border-pea-purpleBorder hover:bg-pea-purpleLight transition">
+                <i data-lucide="pencil" class="w-3 h-3"></i>
+                <span>แก้ไข</span>
+              </button>
+            </div>
+            <div class="p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
+              <div>
+                <div class="text-xs text-neutral-500">ชื่อย่อ (ENG)</div>
+                <div class="font-semibold text-neutral-900 font-inter mt-0.5">${escapeHtml(formState.shortName || '-')}</div>
+              </div>
+              <div>
+                <div class="text-xs text-neutral-500">ชื่อเต็ม (THA)</div>
+                <div class="font-semibold text-neutral-900 mt-0.5">${escapeHtml(formState.fullNameTh || '-')}</div>
+              </div>
+              <div>
+                <div class="text-xs text-neutral-500">ชื่อเต็ม (ENG)</div>
+                <div class="font-medium text-neutral-800 font-inter mt-0.5">${escapeHtml(formState.fullNameEn || '-')}</div>
+              </div>
+              <div>
+                <div class="text-xs text-neutral-500">ประเภทการพัฒนา</div>
+                <div class="font-medium text-neutral-800 mt-0.5">${escapeHtml(formState.devType)}</div>
+              </div>
+              <div>
+                <div class="text-xs text-neutral-500">ประเภทผลิตภัณฑ์</div>
+                <div class="font-medium text-neutral-800 font-inter mt-0.5">${escapeHtml(formState.productType)}</div>
+              </div>
+              <div class="sm:col-span-2 lg:col-span-3">
+                <div class="text-xs text-neutral-500">รายละเอียด</div>
+                <div class="text-neutral-800 mt-0.5">${escapeHtml(formState.description || '-')}</div>
+              </div>
+              <div class="sm:col-span-2 lg:col-span-3">
+                <div class="text-xs text-neutral-500">วัตถุประสงค์</div>
+                <div class="text-neutral-800 mt-0.5">${escapeHtml(formState.purpose || '-')}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 2: เจ้าของผลิตภัณฑ์ -->
+          <div class="bg-white rounded-xl border border-neutral-200 shadow-lumina-xs overflow-hidden">
+            <div class="px-5 py-3.5 bg-neutral-50 border-b border-neutral-200 flex items-center justify-between">
+              <h3 class="text-sm font-bold text-neutral-900 flex items-center gap-2">
+                <span class="w-5 h-5 rounded-full bg-pea-purple text-white text-[11px] flex items-center justify-center">2</span>
+                <span>เจ้าของผลิตภัณฑ์ (Product Owner)</span>
+              </h3>
+              <button onclick="editStepFromReview(2)" class="inline-flex items-center gap-1 px-3 py-1 rounded-lg text-xs font-semibold text-pea-purple bg-white border border-pea-purpleBorder hover:bg-pea-purpleLight transition">
+                <i data-lucide="pencil" class="w-3 h-3"></i>
+                <span>แก้ไข</span>
+              </button>
+            </div>
+            <div class="p-5 overflow-x-auto">
+              <table class="w-full text-left text-xs sm:text-sm border-collapse min-w-[600px]">
+                <thead>
+                  <tr class="text-xs text-neutral-500 border-b border-neutral-200">
+                    <th class="pb-2 font-semibold">#</th>
+                    <th class="pb-2 font-semibold">ชื่อพนักงาน</th>
+                    <th class="pb-2 font-semibold">หน่วยงาน</th>
+                    <th class="pb-2 font-semibold">รหัสพนักงาน</th>
+                    <th class="pb-2 font-semibold">Email / เบอร์โทร</th>
+                    <th class="pb-2 font-semibold">ความรับผิดชอบ</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-neutral-100">
+                  ${formState.pos.map((po, i) => `
+                    <tr>
+                      <td class="py-2.5 text-neutral-500">${i + 1}</td>
+                      <td class="py-2.5 font-medium text-neutral-900">${escapeHtml(po.name || 'ยังไม่ได้ระบุ')}</td>
+                      <td class="py-2.5">${escapeHtml(po.dept || '-')}</td>
+                      <td class="py-2.5 font-mono text-xs">${escapeHtml(po.empId || '-')}</td>
+                      <td class="py-2.5 text-xs">${escapeHtml(po.email || '-')} ${po.phone ? `• โทร ${escapeHtml(po.phone)}` : ''}</td>
+                      <td class="py-2.5">
+                        <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-pea-purpleLight text-pea-purple">${escapeHtml(po.role)}</span>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Card 3: รายละเอียดการพัฒนา -->
+          <div class="bg-white rounded-xl border border-neutral-200 shadow-lumina-xs overflow-hidden">
+            <div class="px-5 py-3.5 bg-neutral-50 border-b border-neutral-200 flex items-center justify-between">
+              <h3 class="text-sm font-bold text-neutral-900 flex items-center gap-2">
+                <span class="w-5 h-5 rounded-full bg-pea-purple text-white text-[11px] flex items-center justify-center">3</span>
+                <span>รายละเอียดการพัฒนา (Services & Database)</span>
+              </h3>
+              <button onclick="editStepFromReview(3)" class="inline-flex items-center gap-1 px-3 py-1 rounded-lg text-xs font-semibold text-pea-purple bg-white border border-pea-purpleBorder hover:bg-pea-purpleLight transition">
+                <i data-lucide="pencil" class="w-3 h-3"></i>
+                <span>แก้ไข</span>
+              </button>
+            </div>
+            <div class="p-5 space-y-4">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-xs text-neutral-500 mr-1">Services ที่เลือก:</span>
+                ${formState.selectedServices.map(s => `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold font-inter bg-pea-purpleLight text-pea-purple border border-pea-purpleBorder">${s}</span>`).join('')}
+              </div>
+
+              ${codeServices.map((srv, idx) => `
+                <div class="rounded-lg border border-neutral-200 p-3.5 space-y-2">
+                  <div class="text-xs font-bold text-neutral-800 font-inter">${idx + 1}. ${srv}</div>
+                  <div class="divide-y divide-neutral-100 text-xs">
+                    ${(formState.services[srv] || []).map((item, j) => `
+                      <div class="py-1.5 flex flex-wrap items-center gap-x-6 gap-y-1">
+                        <span class="font-semibold text-neutral-900 font-inter">${j + 1}) ${escapeHtml(item.name || '-')}</span>
+                        <span class="text-neutral-600 font-mono">Repo: ${escapeHtml(item.repo || '-')}</span>
+                        <span class="text-neutral-600 font-inter">${escapeHtml(item.lang)} • ${escapeHtml(item.framework)} ${item.frameworkVersion && item.frameworkVersion !== '-' ? `v${escapeHtml(item.frameworkVersion)}` : ''}</span>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              `).join('')}
+
+              ${hasDb ? `
+                <div class="rounded-lg border border-neutral-200 p-3.5 space-y-2">
+                  <div class="text-xs font-bold text-neutral-800 font-inter">${codeServices.length + 1}. Database</div>
+                  <div class="divide-y divide-neutral-100 text-xs">
+                    ${formState.databases.map((db, j) => `
+                      <div class="py-1.5 flex flex-wrap items-center gap-x-6 gap-y-1">
+                        <span class="font-semibold text-neutral-900 font-inter">${j + 1}) ${escapeHtml(db.name || '-')}</span>
+                        <span class="text-neutral-600 font-inter">ประเภท: <strong>${escapeHtml(db.dbType)}</strong></span>
+                        <span class="text-neutral-600 font-inter">Env: ${(db.env || []).map(e => `<span class="px-1.5 py-0.5 rounded bg-neutral-100 border border-neutral-200 font-medium">${e}</span>`).join(' ')}</span>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+
+          <!-- Card 4: นักพัฒนาระบบ -->
+          <div class="bg-white rounded-xl border border-neutral-200 shadow-lumina-xs overflow-hidden">
+            <div class="px-5 py-3.5 bg-neutral-50 border-b border-neutral-200 flex items-center justify-between">
+              <h3 class="text-sm font-bold text-neutral-900 flex items-center gap-2">
+                <span class="w-5 h-5 rounded-full bg-pea-purple text-white text-[11px] flex items-center justify-center">4</span>
+                <span>นักพัฒนาระบบ (Developer)</span>
+              </h3>
+              <button onclick="editStepFromReview(4)" class="inline-flex items-center gap-1 px-3 py-1 rounded-lg text-xs font-semibold text-pea-purple bg-white border border-pea-purpleBorder hover:bg-pea-purpleLight transition">
+                <i data-lucide="pencil" class="w-3 h-3"></i>
+                <span>แก้ไข</span>
+              </button>
+            </div>
+            <div class="p-5 overflow-x-auto">
+              <table class="w-full text-left text-xs sm:text-sm border-collapse min-w-[640px]">
+                <thead>
+                  <tr class="text-xs text-neutral-500 border-b border-neutral-200">
+                    <th class="pb-2 font-semibold">#</th>
+                    <th class="pb-2 font-semibold">ประเภท</th>
+                    <th class="pb-2 font-semibold">ชื่อ-สกุล</th>
+                    <th class="pb-2 font-semibold">หน่วยงาน / บริษัท</th>
+                    <th class="pb-2 font-semibold">ติดต่อ</th>
+                    <th class="pb-2 font-semibold">หน้าที่</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-neutral-100">
+                  ${formState.developers.map((dev, i) => `
+                    <tr>
+                      <td class="py-2.5 text-neutral-500">${i + 1}</td>
+                      <td class="py-2.5 text-xs">${escapeHtml(dev.type)}</td>
+                      <td class="py-2.5 font-medium text-neutral-900">${escapeHtml(dev.name || 'ยังไม่ได้ระบุ')}</td>
+                      <td class="py-2.5 text-xs">${escapeHtml(dev.dept || '-')}</td>
+                      <td class="py-2.5 text-xs">${escapeHtml(dev.email || '-')} ${dev.phone ? `• ${escapeHtml(dev.phone)}` : ''}</td>
+                      <td class="py-2.5 font-inter text-xs font-medium text-pea-purple">${escapeHtml(dev.duty)}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Card 5: ผู้สร้างและผู้อนุมัติ -->
+          <div class="bg-white rounded-xl border border-neutral-200 shadow-lumina-xs overflow-hidden">
+            <div class="px-5 py-3.5 bg-neutral-50 border-b border-neutral-200 flex items-center justify-between">
+              <h3 class="text-sm font-bold text-neutral-900 flex items-center gap-2">
+                <span class="w-5 h-5 rounded-full bg-pea-purple text-white text-[11px] flex items-center justify-center">5</span>
+                <span>ข้อมูลผู้สร้างคำขอและผู้อนุมัติ</span>
+              </h3>
+              <button onclick="editStepFromReview(5)" class="inline-flex items-center gap-1 px-3 py-1 rounded-lg text-xs font-semibold text-pea-purple bg-white border border-pea-purpleBorder hover:bg-pea-purpleLight transition">
+                <i data-lucide="pencil" class="w-3 h-3"></i>
+                <span>แก้ไข</span>
+              </button>
+            </div>
+            <div class="p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
+              <div>
+                <div class="text-xs text-neutral-500">ผู้สร้างคำขอ</div>
+                <div class="font-semibold text-neutral-900 mt-0.5">${escapeHtml(formState.requesterName)}</div>
+              </div>
+              <div>
+                <div class="text-xs text-neutral-500">หน่วยงาน / เบอร์โทร</div>
+                <div class="font-medium text-neutral-800 mt-0.5">${escapeHtml(formState.requesterDept)} • โทร ${escapeHtml(formState.requesterPhone || '-')}</div>
+              </div>
+              <div>
+                <div class="text-xs text-neutral-500">การเสนอผ่าน</div>
+                <div class="font-medium text-neutral-800 mt-0.5">${formState.needReviewer ? `ผ่าน: ${escapeHtml(formState.reviewer)}` : 'ไม่ผ่าน (เสนอลงนามโดยตรง)'}</div>
+              </div>
+              <div class="sm:col-span-2 lg:col-span-3">
+                <div class="text-xs text-neutral-500">ผู้มีอำนาจลงนาม (อก.)</div>
+                <div class="font-semibold text-pea-purple mt-0.5">${escapeHtml(formState.signer)}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- Wizard Navigation & Validation ---
+    function nextWizardStep() {
+      if (wizardStep === 1) {
+        if (!formState.shortName.trim() && !formState.fullNameTh.trim()) {
+          showToast('กรุณากรอก "ชื่อย่อ (ENG)" หรือ "ชื่อเต็ม (THA)" ก่อนไปขั้นตอนถัดไป (หรือกดเติมตัวอย่างข้อมูล)', 'warning');
+          return;
+        }
+      }
+      if (wizardStep < 6) {
+        wizardStep += 1;
+        if (wizardStep === 6) returnToReviewAfterEdit = false;
+        renderCurrentView();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function prevWizardStep() {
+      if (wizardStep > 1) {
+        wizardStep -= 1;
+        renderCurrentView();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function jumpToWizardStep(stepNum) {
+      if (stepNum === 6 && !formState.shortName.trim() && !formState.fullNameTh.trim()) {
+        showToast('กรุณากรอกข้อมูลพื้นฐานในขั้นตอนที่ 1 ก่อนดูหน้าสรุป', 'warning');
+        return;
+      }
+      wizardStep = stepNum;
+      if (stepNum === 6) returnToReviewAfterEdit = false;
+      renderCurrentView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function editStepFromReview(stepNum) {
+      returnToReviewAfterEdit = true;
+      wizardStep = stepNum;
+      renderCurrentView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // --- Form Data Handlers ---
+    function handlePoEmployeeSelect(idx, empId) {
+      const emp = PEA_EMPLOYEES.find(e => e.id === empId);
+      if (emp) {
+        formState.pos[idx] = { ...formState.pos[idx], empId: emp.id, name: emp.name, dept: emp.dept, email: emp.email, phone: emp.phone };
+      } else {
+        formState.pos[idx] = { ...formState.pos[idx], empId: '', name: '', dept: '', email: '', phone: '' };
+      }
+      renderCurrentView();
+    }
+
+    function addPoRow() {
+      formState.pos.push({ empId: '', name: '', dept: '', email: '', phone: '', role: 'รอง' });
+      renderCurrentView();
+    }
+
+    function removePoRow(idx) {
+      formState.pos.splice(idx, 1);
+      renderCurrentView();
+    }
+
+    function toggleServiceType(srv) {
+      const exists = formState.selectedServices.includes(srv);
+      if (exists) {
+        if (formState.selectedServices.length === 1) {
+          showToast('กรุณาเลือก Service อย่างน้อย 1 รายการ', 'warning');
+          return;
+        }
+        formState.selectedServices = formState.selectedServices.filter(s => s !== srv);
+      } else {
+        formState.selectedServices.push(srv);
+        if (srv === 'Database' && formState.databases.length === 0) {
+          formState.databases.push({ name: '', dbType: 'PostgreSQL', env: ['DEV', 'UAT', 'Production'] });
+        } else if (srv !== 'Database' && (!formState.services[srv] || formState.services[srv].length === 0)) {
+          formState.services[srv] = [{ name: '', repo: '', lang: 'TypeScript', framework: 'React', frameworkVersion: '18.3' }];
+        }
+      }
+      renderCurrentView();
+    }
+
+    function handleFrameworkChange(srvType, rIdx, newFw) {
+      formState.services[srvType][rIdx].framework = newFw;
+      const versions = FRAMEWORK_VERSIONS[newFw] || ['-'];
+      formState.services[srvType][rIdx].frameworkVersion = versions[0];
+      renderCurrentView();
+    }
+
+    function addServiceRow(srvType) {
+      formState.services[srvType].push({ name: '', repo: '', lang: 'TypeScript', framework: 'React', frameworkVersion: '18.3' });
+      renderCurrentView();
+    }
+
+    function removeServiceRow(srvType, idx) {
+      formState.services[srvType].splice(idx, 1);
+      renderCurrentView();
+    }
+
+    function toggleDbEnv(dbIdx, envName) {
+      const envs = formState.databases[dbIdx].env;
+      if (envs.includes(envName)) {
+        formState.databases[dbIdx].env = envs.filter(e => e !== envName);
+      } else {
+        formState.databases[dbIdx].env.push(envName);
+      }
+      renderCurrentView();
+    }
+
+    function addDbRow() {
+      formState.databases.push({ name: '', dbType: 'PostgreSQL', env: ['DEV', 'UAT', 'Production'] });
+      renderCurrentView();
+    }
+
+    function removeDbRow(idx) {
+      formState.databases.splice(idx, 1);
+      renderCurrentView();
+    }
+
+    function handleDevTypeChange(idx, newType) {
+      formState.developers[idx] = { type: newType, name: '', dept: '', empId: '', email: '', phone: '', duty: formState.developers[idx].duty };
+      renderCurrentView();
+    }
+
+    function handleDevEmployeeSelect(idx, empId) {
+      const emp = PEA_EMPLOYEES.find(e => e.id === empId);
+      if (emp) {
+        formState.developers[idx] = { ...formState.developers[idx], empId: emp.id, name: emp.name, dept: emp.dept, email: emp.email, phone: emp.phone };
+      }
+      renderCurrentView();
+    }
+
+    function addDevRow() {
+      formState.developers.push({ type: 'ภายใน', name: '', dept: '', empId: '', email: '', phone: '', duty: 'Backend Developer' });
+      renderCurrentView();
+    }
+
+    function removeDevRow(idx) {
+      formState.developers.splice(idx, 1);
+      renderCurrentView();
+    }
+
+    function importOutsourceTemplate() {
+      formState.devType = 'พัฒนากับบริษัทข้างนอก (Outsource)';
+      if (!formState.selectedServices.includes('Frontend')) formState.selectedServices.push('Frontend');
+      if (!formState.selectedServices.includes('Backend')) formState.selectedServices.push('Backend');
+
+      const prefix = formState.shortName || 'pea-app';
+      formState.services.Frontend = [
+        { name: `${prefix}-fe-portal`, repo: `${prefix}-frontend-outsource`, lang: 'TypeScript', framework: 'Next.js', frameworkVersion: '14.2' }
+      ];
+      formState.services.Backend = [
+        { name: `${prefix}-be-core`, repo: `${prefix}-backend-outsource`, lang: 'Python', framework: 'FastAPI', frameworkVersion: '0.115' }
+      ];
+      formState.developers.push({
+        type: 'ภายนอก (Outsource)',
+        name: 'นายวรพล ชัยวัฒน์ (Vendor Tech Lead)',
+        dept: 'บริษัท สยามดิจิทัล โซลูชั่น จำกัด',
+        empId: 'OUT-2026-04',
+        email: 'worapol.c@siamdigital.co.th',
+        phone: '086-999-4411',
+        duty: 'Full Stack Developer'
+      });
+
+      renderCurrentView();
+      showToast('นำเข้าข้อมูล Service, Framework Version และทีม Outsource สำเร็จ', 'success');
+    }
+
+    function exportOutsourceTemplate() {
+      const csvContent = [
+        'Section,ServiceType,ServiceName,RepoName,Language,Framework,FrameworkVersion,DeveloperName,Company,Email,Phone,Role',
+        `Service,Frontend,${formState.shortName || 'sample'}-fe,${formState.shortName || 'sample'}-frontend,TypeScript,React,18.3,,,,,`,
+        `Service,Backend,${formState.shortName || 'sample'}-be,${formState.shortName || 'sample'}-backend,Python,FastAPI,0.115,,,,,`,
+        'Developer,,,,,,,ชื่อ-สกุล Outsource,ชื่อบริษัทคู่สัญญา,dev@vendor.co.th,08x-xxx-xxxx,Full Stack Developer'
+      ].join('\n');
+
+      const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `PEA_DPMS_Outsource_Template_${formState.shortName || 'NewRequest'}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      showToast('ดาวน์โหลดไฟล์ Template (CSV) สำหรับส่งให้ Outsource กรอกเรียบร้อยแล้ว', 'success');
+    }
+
+    function fillDemoRequestData() {
+      formState = {
+        editingId: formState.editingId,
+        shortName: 'pea-iot',
+        fullNameEn: 'PEA Smart Meter IoT Analytics',
+        fullNameTh: 'ระบบวิเคราะห์ข้อมูลมิเตอร์อัจฉริยะ IoT',
+        description: 'ระบบรับข้อมูลหน่วยการใช้ไฟฟ้าจาก Smart Meter แบบอัตโนมัติและวิเคราะห์ความผิดปกติ',
+        purpose: 'เพิ่มความแม่นยำในการอ่านหน่วยไฟฟ้าและแจ้งเตือนการใช้ไฟผิดปกติให้ผู้ใช้ไฟผ่านแอปพลิเคชัน',
+        devType: 'พัฒนาเอง',
+        productType: 'Both',
+        pos: [
+          { empId: '510421', name: 'นายอานนท์ พัฒนกิจ', dept: 'ฝพจ.', email: 'anon.pat@pea.co.th', phone: '6810', role: 'หลัก' },
+          { empId: '509774', name: 'นางสาวกัญญารัตน์ ศรีสุข', dept: 'ผวฟ.', email: 'kanyarat.sri@pea.co.th', phone: '6402', role: 'รอง' }
+        ],
+        selectedServices: ['Frontend', 'Backend', 'Database'],
+        services: {
+          Frontend: [{ name: 'pea-iot-web', repo: 'pea-iot-dashboard', lang: 'TypeScript', framework: 'React', frameworkVersion: '18.3' }],
+          Backend: [{ name: 'pea-iot-collector', repo: 'pea-iot-api', lang: 'Go', framework: 'Gin (Go)', frameworkVersion: '1.10' }],
+          API: [{ name: '', repo: '', lang: 'Go', framework: 'Gin (Go)', frameworkVersion: '1.10' }],
+          'Full Stack': [{ name: '', repo: '', lang: 'TypeScript', framework: 'Next.js', frameworkVersion: '14.2' }],
+          Mobile: [{ name: '', repo: '', lang: 'Dart', framework: 'Flutter', frameworkVersion: '3.24' }],
+          Utility: [{ name: '', repo: '', lang: 'Python', framework: 'None', frameworkVersion: '-' }]
+        },
+        databases: [
+          { name: 'peaiotdb', dbType: 'PostgreSQL', env: ['DEV', 'UAT', 'Production'] }
+        ],
+        developers: [
+          { type: 'ภายใน', name: 'นายณัฐพล วงศ์คำ', dept: 'ฝพจ.', empId: '514889', email: 'nattapol.won@pea.co.th', phone: '6815', duty: 'Full Stack Developer' },
+          { type: 'ภายใน', name: 'นายธนากร วงศ์สุวรรณ', dept: 'กพด.1', empId: '515302', email: 'thanakorn.won@pea.co.th', phone: '6819', duty: 'Backend Developer' }
+        ],
+        requesterName: 'นายอานนท์ พัฒนกิจ',
+        requesterDept: 'ฝพจ.',
+        requesterPhone: '6810',
+        needReviewer: true,
+        reviewer: 'นายสมชาย ใจดี (หผ.พด.1)',
+        signer: 'นายวิชัย รัตนากร (อก.พจ.)'
+      };
+
+      if (currentRoute !== 'create') {
+        wizardStep = 1;
+        navigateTo('create');
+      } else {
+        renderCurrentView();
+      }
+      showToast('เติมข้อมูลตัวอย่าง "PEA Smart Meter IoT Analytics" ครบทั้ง 6 ขั้นตอนแล้ว', 'success');
+    }
+
+    function saveRequestAsDraft() {
+      const shortName = formState.shortName.trim() || 'draft-app';
+      const fullNameTh = formState.fullNameTh.trim() || 'ร่างคำขอพัฒนาระบบดิจิทัลใหม่';
+      const fullNameEn = formState.fullNameEn.trim() || 'Draft Digital Product';
+      const depts = [...new Set([formState.requesterDept, ...formState.pos.map(p => p.dept)].filter(Boolean))];
+      if (depts.length === 0) depts.push('ฝพจ.');
+
+      const payload = {
+        id: formState.editingId || `REQ-2026-0${19 + requestsList.length}`,
+        shortName,
+        fullNameEn,
+        fullNameTh,
+        description: formState.description,
+        departments: depts,
+        purpose: formState.purpose || 'บันทึกแบบร่างคำขอใช้ทรัพยากร',
+        devType: formState.devType,
+        productType: formState.productType,
+        status: 'แบบร่าง',
+        createdDate: '09/12/2026',
+        requester: formState.requesterName,
+        requesterDept: formState.requesterDept,
+        requesterPhone: formState.requesterPhone,
+        needReviewer: formState.needReviewer,
+        reviewer: formState.needReviewer ? formState.reviewer : null,
+        signer: formState.signer,
+        timelineStep: 1,
+        timelineHistory: [
+          { step: 1, title: 'สร้างคำร้องขอ', actor: 'นายอานนท์ พ.', date: '09/12/2026' },
+          { step: 2, title: 'ส่งคำร้องใน DDOC', actor: '-', date: '-' },
+          { step: 3, title: 'ตรวจสอบและอนุมัติ', actor: '-', date: '-' },
+          { step: 4, title: 'จัดสรรทรัพยากร', actor: '-', date: '-' },
+          { step: 5, title: 'เสร็จสิ้นพร้อมใช้งาน', actor: '-', date: '-' }
+        ],
+        pos: JSON.parse(JSON.stringify(formState.pos)),
+        selectedServices: [...formState.selectedServices],
+        services: JSON.parse(JSON.stringify(formState.services)),
+        databases: JSON.parse(JSON.stringify(formState.databases)),
+        developers: JSON.parse(JSON.stringify(formState.developers))
+      };
+
+      if (formState.editingId) {
+        const idx = requestsList.findIndex(r => r.id === formState.editingId);
+        if (idx !== -1) requestsList[idx] = payload;
+      } else {
+        requestsList.unshift(payload);
+      }
+
+      updateSidebarActiveState();
+      showToast('บันทึกแบบร่างคำร้องเรียบร้อยแล้ว', 'success');
+      navigateTo('list');
+    }
+
+    function submitFinalWizardRequest() {
+      const depts = [...new Set([formState.requesterDept, ...formState.pos.map(p => p.dept)].filter(Boolean))];
+      if (depts.length === 0) depts.push('ฝพจ.');
+
+      const reqId = formState.editingId || `REQ-2026-0${19 + requestsList.length}`;
+      const requestPayload = {
+        id: reqId,
+        shortName: formState.shortName.trim() || 'pea-service',
+        fullNameEn: formState.fullNameEn.trim() || 'PEA Digital Product',
+        fullNameTh: formState.fullNameTh.trim() || 'ระบบบริการดิจิทัล กฟภ.',
+        description: formState.description.trim() || 'ระบบสารสนเทศเพื่อสนับสนุนการดำเนินงานของ กฟภ.',
+        departments: depts,
+        purpose: formState.purpose.trim() || 'เพิ่มประสิทธิภาพการให้บริการและบริหารจัดการข้อมูลดิจิทัลขององค์กร',
+        devType: formState.devType,
+        productType: formState.productType,
+        status: 'ส่งคำร้องใน ddoc แล้ว',
+        createdDate: '09/12/2026',
+        requester: formState.requesterName,
+        requesterDept: formState.requesterDept,
+        requesterPhone: formState.requesterPhone,
+        needReviewer: formState.needReviewer,
+        reviewer: formState.needReviewer ? formState.reviewer : null,
+        signer: formState.signer,
+        timelineStep: 2,
+        timelineHistory: [
+          { step: 1, title: 'สร้างคำร้องขอ', actor: 'นายอานนท์ พ.', date: '09/12/2026' },
+          { step: 2, title: 'ส่งคำร้องใน DDOC', actor: 'ระบบอัตโนมัติ', date: '09/12/2026' },
+          { step: 3, title: 'ตรวจสอบและอนุมัติ', actor: 'รอลงนาม', date: 'กำลังดำเนินการ' },
+          { step: 4, title: 'จัดสรรทรัพยากร', actor: '-', date: '-' },
+          { step: 5, title: 'เสร็จสิ้นพร้อมใช้งาน', actor: '-', date: '-' }
+        ],
+        pos: JSON.parse(JSON.stringify(formState.pos)),
+        selectedServices: [...formState.selectedServices],
+        services: JSON.parse(JSON.stringify(formState.services)),
+        databases: JSON.parse(JSON.stringify(formState.databases)),
+        developers: JSON.parse(JSON.stringify(formState.developers))
+      };
+
+      if (formState.editingId) {
+        const idx = requestsList.findIndex(r => r.id === formState.editingId);
+        if (idx !== -1) requestsList[idx] = requestPayload;
+      } else {
+        requestsList.unshift(requestPayload);
+      }
+
+      // Create a new simulated automated notification email (PDF Page 10!)
+      const mailId = `MAIL-${Date.now()}`;
+      const poEmails = requestPayload.pos.map(p => p.email).filter(Boolean);
+      const toList = [...new Set(['anon.pat@pea.co.th', ...poEmails])].join(', ');
+      simulatedEmails.unshift({
+        id: mailId,
+        reqId: requestPayload.id,
+        subject: `[DPMS-DEV] ยืนยันการสร้างคำขอใช้ทรัพยากร ${requestPayload.id} (${requestPayload.shortName})`,
+        senderName: 'PEA DevSecOps Platform',
+        senderEmail: 'noreply-dpms@pea.co.th',
+        to: toList,
+        cc: 'devsecops@pea.co.th',
+        time: 'เมื่อสักครู่ (11:55 น.)',
+        unread: true,
+        starred: false,
+        label: 'DEV',
+        snippet: `ระบบได้รับคำขอใช้ทรัพยากร "${requestPayload.fullNameTh}" และสร้างเอกสาร DDOC เลขที่ ${requestPayload.id} เรียบร้อยแล้ว...`
+      });
+      selectedEmailId = mailId;
+
+      lastSubmittedRequest = requestPayload;
+      selectedDashboardReqId = requestPayload.id;
+      updateSidebarActiveState();
+      updateUnreadBadge();
+      navigateTo('success');
+    }
+
+    // =======================================================================
+    // SCREEN 9: ส่งคำขอเรียบร้อย! (PDF Page 9)
+    // =======================================================================
+    function renderSuccessScreen() {
+      const req = lastSubmittedRequest || requestsList[0];
+      return `
+        <div class="min-h-[74vh] flex items-center justify-center animate-view">
+          <div class="bg-white rounded-2xl border border-neutral-200 shadow-lumina-md p-8 sm:p-12 max-w-xl w-full text-center space-y-6">
+            <!-- Animated Success Badge -->
+            <div class="mx-auto w-20 h-20 rounded-full bg-[#ECFDF3] border-4 border-[#A6F4C5] text-[#027A48] flex items-center justify-center shadow-sm">
+              <i data-lucide="check" class="w-10 h-10 stroke-[2.75]"></i>
+            </div>
+
+            <div class="space-y-2">
+              <h1 class="text-2xl sm:text-3xl font-bold text-neutral-900">
+                ส่งคำขอเรียบร้อย!
+              </h1>
+              <p class="text-sm text-neutral-600">
+                ระบบได้บันทึกคำขอและสร้างบันทึกข้อความในระบบ DDOC พร้อมส่งอีเมลแจ้งเตือนผู้เกี่ยวข้องแล้ว
+              </p>
+            </div>
+
+            <!-- Prominent Your REQ ID Card (Matches PDF Page 9) -->
+            <div class="mx-auto max-w-sm rounded-xl bg-pea-canvas border border-pea-purpleBorder p-4 flex items-center justify-between gap-3">
+              <div class="text-left">
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-neutral-500 font-inter">Your REQ ID</div>
+                <div class="text-xl font-bold font-mono text-pea-purple tracking-tight">${req.id}</div>
+                <div class="text-xs text-neutral-600 truncate max-w-[220px]">${escapeHtml(req.shortName)} • ${escapeHtml(req.fullNameTh)}</div>
+              </div>
+              <button onclick="copyTextToClipboard('${req.id}')" class="px-3 py-2 rounded-lg text-xs font-semibold text-pea-purple bg-white border border-pea-purpleBorder hover:bg-pea-purpleLight transition inline-flex items-center gap-1.5 shrink-0">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                <span>คัดลอก</span>
+              </button>
+            </div>
+
+            <!-- Two Main Buttons (Exact labels from PDF Page 9) -->
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+              <button onclick="navigateTo('home')" class="w-full sm:w-auto px-6 py-3 rounded-lg text-sm font-semibold text-neutral-700 bg-white border border-neutral-300 hover:bg-neutral-50 transition inline-flex items-center justify-center gap-2">
+                <i data-lucide="home" class="w-4 h-4 text-neutral-500"></i>
+                <span>กลับไปที่หน้าหลัก</span>
+              </button>
+
+              <button onclick="openDdocPreviewById('${req.id}')" class="w-full sm:w-auto px-7 py-3 rounded-lg text-sm font-semibold text-white bg-pea-purple hover:bg-pea-purpleHover active:bg-pea-purpleActive shadow-lumina-sm transition-all transform hover:-translate-y-0.5 inline-flex items-center justify-center gap-2">
+                <i data-lucide="external-link" class="w-4 h-4"></i>
+                <span>ไปที่ ระบบ DDOC</span>
+              </button>
+            </div>
+
+            <!-- Direct Bridge to Page 10 (Email Notification Simulator) -->
+            <div class="pt-5 border-t border-neutral-100">
+              <div class="rounded-xl bg-amber-50/80 border border-amber-200 p-3.5 flex flex-col sm:flex-row items-center justify-between gap-3 text-left">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center shrink-0">
+                    <i data-lucide="mail-check" class="w-4 h-4"></i>
+                  </div>
+                  <div class="text-xs">
+                    <div class="font-semibold text-amber-950">มีอีเมลแจ้งเตือนใหม่เข้ากล่องจดหมาย!</div>
+                    <div class="text-amber-800">ทดสอบดูหน้าตาอีเมลแจ้งเตือนหลังสร้างคำขอ (จำลอง Inbox)</div>
+                  </div>
+                </div>
+                <button onclick="openEmailForRequest('${req.id}')" class="w-full sm:w-auto px-3.5 py-2 rounded-lg text-xs font-semibold text-amber-950 bg-white border border-amber-300 hover:bg-amber-100 transition whitespace-nowrap inline-flex items-center justify-center gap-1.5">
+                  <i data-lucide="inbox" class="w-3.5 h-3.5"></i>
+                  <span>เปิดดูอีเมลแจ้งเตือน</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openEmailForRequest(reqId) {
+      const found = simulatedEmails.find(m => m.reqId === reqId);
+      if (found) selectedEmailId = found.id;
+      navigateTo('email');
+    }
+
+    // =======================================================================
+    // SCREEN 10: EMAIL NOTIFICATION SIMULATOR (PDF Page 10 — Gmail Style)
+    // =======================================================================
+    function renderEmailSimulatorScreen() {
+      const filteredEmails = simulatedEmails.filter(m => {
+        const matchFolder =
+          emailFolder === 'Inbox' ? true :
+          emailFolder === 'Starred' ? m.starred :
+          emailFolder === 'DEV' ? m.label === 'DEV' : true;
+        const q = emailSearchQuery.trim().toLowerCase();
+        const matchQuery = !q || m.subject.toLowerCase().includes(q) || m.snippet.toLowerCase().includes(q) || m.reqId.toLowerCase().includes(q);
+        return matchFolder && matchQuery;
+      });
+
+      const activeMail = filteredEmails.find(m => m.id === selectedEmailId) || filteredEmails[0] || null;
+      if (activeMail && activeMail.unread) {
+        activeMail.unread = false;
+        setTimeout(updateUnreadBadge, 0);
+      }
+
+      const linkedReq = activeMail ? (requestsList.find(r => r.id === activeMail.reqId) || requestsList[0]) : null;
+      const serviceSummary = [];
+      if (linkedReq) {
+        (linkedReq.selectedServices || []).forEach(srv => {
+          if (srv === 'Database') {
+            (linkedReq.databases || []).forEach(db => {
+              serviceSummary.push(`Database: ${db.name || '-'} (${db.dbType}) [${(db.env || []).join(', ')}]`);
+            });
+          } else {
+            (linkedReq.services?.[srv] || []).forEach(it => {
+              serviceSummary.push(`${srv}: ${it.name || '-'} (${it.lang} / ${it.framework}${it.frameworkVersion && it.frameworkVersion !== '-' ? ' v' + it.frameworkVersion : ''})`);
+            });
+          }
+        });
+      }
+
+      return `
+        <div class="space-y-4 animate-view">
+          <!-- Context Banner for Usability Testing -->
+          <div class="bg-pea-purple text-white rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-lumina-sm">
+            <div class="flex items-center gap-2.5 text-xs sm:text-sm">
+              <span class="px-2 py-0.5 rounded bg-white/20 font-semibold text-[11px]">UX Simulation</span>
+              <span>จำลองหน้าอีเมลแจ้งเตือนอัตโนมัติ หลังจากที่ผู้ใช้กดสร้างคำขอเรียบร้อยแล้ว</span>
+            </div>
+            <button onclick="navigateTo('home')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-pea-purple hover:bg-pea-purpleLight transition inline-flex items-center gap-1.5">
+              <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+              <span>กลับไปยังระบบ DPMS</span>
+            </button>
+          </div>
+
+          <!-- Gmail-like Workspace Container (Matches PDF Page 10) -->
+          <div class="bg-white rounded-xl border border-neutral-200 shadow-lumina-md overflow-hidden flex flex-col min-h-[640px]">
+            <!-- Webmail Top Search Bar -->
+            <div class="px-4 py-3 border-b border-neutral-200 bg-neutral-50 flex items-center justify-between gap-4">
+              <div class="flex items-center gap-2.5 shrink-0">
+                <div class="w-8 h-8 rounded-lg bg-red-500 text-white flex items-center justify-center font-bold text-sm shadow-xs">
+                  <i data-lucide="mail" class="w-4 h-4"></i>
+                </div>
+                <span class="font-bold text-neutral-800 text-sm sm:text-base font-inter">PEA Webmail</span>
+              </div>
+
+              <div class="relative flex-1 max-w-xl">
+                <i data-lucide="search" class="w-4 h-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input
+                  type="text"
+                  value="${escapeHtml(emailSearchQuery)}"
+                  oninput="emailSearchQuery = this.value; renderCurrentView();"
+                  placeholder="Search email (เช่น REQ-2026, ddoc, pea-iot)..."
+                  class="lumina-input pl-10 bg-white rounded-full text-xs sm:text-sm"
+                />
+              </div>
+
+              <div class="hidden sm:flex items-center gap-2 text-xs text-neutral-500">
+                <span class="font-inter">anon.pat@pea.co.th</span>
+              </div>
+            </div>
+
+            <!-- Webmail Body: Sidebar + Email List + Reading Pane -->
+            <div class="flex-1 grid grid-cols-1 lg:grid-cols-12">
+              <!-- Left Mail Sidebar (Matches PDF Page 10: Compose, Inbox, Starred, Snoozed, Sent, Drafts, Labels: DEV) -->
+              <div class="lg:col-span-2 border-b lg:border-b-0 lg:border-r border-neutral-200 p-3 space-y-3 bg-neutral-50/50">
+                <button onclick="showToast('โหมดจำลองสำหรับอ่านอีเมลแจ้งเตือนจากระบบ DPMS', 'info')" class="w-full py-2.5 px-4 rounded-xl bg-pea-purpleLight text-pea-purple border border-pea-purpleBorder font-semibold text-xs inline-flex items-center justify-center gap-2 hover:bg-purple-200/60 transition">
+                  <i data-lucide="pen-line" class="w-3.5 h-3.5"></i>
+                  <span>Compose</span>
+                </button>
+
+                <div class="space-y-0.5 text-xs">
+                  ${[
+                    { key: 'Inbox', icon: 'inbox', count: simulatedEmails.length },
+                    { key: 'Starred', icon: 'star', count: simulatedEmails.filter(m => m.starred).length },
+                    { key: 'Snoozed', icon: 'clock', count: 0 },
+                    { key: 'Sent', icon: 'send', count: 0 },
+                    { key: 'Drafts', icon: 'file', count: 0 }
+                  ].map(f => `
+                    <button onclick="emailFolder = '${f.key}'; renderCurrentView();" class="w-full flex items-center justify-between px-3 py-2 rounded-lg font-medium transition
+                      ${emailFolder === f.key ? 'bg-pea-purpleLight text-pea-purple font-semibold' : 'text-neutral-600 hover:bg-neutral-100'}">
+                      <span class="flex items-center gap-2.5">
+                        <i data-lucide="${f.icon}" class="w-3.5 h-3.5"></i>
+                        <span class="font-inter">${f.key}</span>
+                      </span>
+                      ${f.count ? `<span class="text-[11px] font-bold">${f.count}</span>` : ''}
+                    </button>
+                  `).join('')}
+                </div>
+
+                <div class="pt-3 border-t border-neutral-200">
+                  <div class="px-3 text-[10px] font-semibold uppercase tracking-wider text-neutral-400 mb-1.5 font-inter">Labels</div>
+                  <button onclick="emailFolder = 'DEV'; renderCurrentView();" class="w-full flex items-center justify-between px-3 py-1.5 rounded-lg text-xs font-medium ${emailFolder === 'DEV' ? 'bg-pea-purpleLight text-pea-purple font-semibold' : 'text-neutral-700 hover:bg-neutral-100'}">
+                    <span class="flex items-center gap-2">
+                      <span class="w-2.5 h-2.5 rounded-sm bg-pea-purple"></span>
+                      <span class="font-inter">DEV</span>
+                    </span>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded bg-neutral-200 text-neutral-700">${simulatedEmails.filter(m => m.label === 'DEV').length}</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Middle Email List -->
+              <div class="lg:col-span-4 border-b lg:border-b-0 lg:border-r border-neutral-200 divide-y divide-neutral-200 overflow-y-auto max-h-[600px]">
+                ${filteredEmails.length === 0 ? `
+                  <div class="p-8 text-center text-xs text-neutral-500">ไม่พบอีเมลในหมวดหมู่นี้</div>
+                ` : filteredEmails.map(mail => {
+                  const isSel = activeMail && activeMail.id === mail.id;
+                  return `
+                    <div onclick="selectSimulatedEmail('${mail.id}')" class="p-3.5 cursor-pointer transition border-l-4 ${isSel ? 'bg-pea-purpleSoft border-l-pea-purple' : 'bg-white border-l-transparent hover:bg-neutral-50'}">
+                      <div class="flex items-center justify-between gap-2 mb-1">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                          <span class="px-1.5 py-0.5 rounded text-[10px] font-bold font-inter bg-pea-purpleLight text-pea-purple">${mail.label}</span>
+                          <span class="text-xs font-bold text-neutral-900 truncate">${escapeHtml(mail.senderName)}</span>
+                        </div>
+                        <span class="text-[10px] text-neutral-500 whitespace-nowrap">${mail.time}</span>
+                      </div>
+                      <div class="text-xs font-semibold text-neutral-800 truncate">${escapeHtml(mail.subject)}</div>
+                      <p class="text-[11px] text-neutral-500 line-clamp-2 mt-1">${escapeHtml(mail.snippet)}</p>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+
+              <!-- Right Email Reading Pane -->
+              <div class="lg:col-span-6 p-5 sm:p-6 overflow-y-auto bg-white">
+                ${activeMail && linkedReq ? `
+                  <div class="space-y-5">
+                    <!-- Subject & Label -->
+                    <div class="flex items-start justify-between gap-3 border-b border-neutral-200 pb-4">
+                      <div>
+                        <div class="flex items-center gap-2 mb-1.5">
+                          <span class="px-2 py-0.5 rounded text-[11px] font-bold font-inter bg-pea-purpleLight text-pea-purple border border-pea-purpleBorder">${activeMail.label}</span>
+                          <span class="text-xs text-neutral-400">${activeMail.time}</span>
+                        </div>
+                        <h2 class="text-base sm:text-lg font-bold text-neutral-900 leading-snug">${escapeHtml(activeMail.subject)}</h2>
+                      </div>
+                      <button onclick="toggleEmailStar('${activeMail.id}')" class="p-1.5 rounded-lg hover:bg-neutral-100 text-neutral-400 hover:text-amber-500">
+                        <i data-lucide="star" class="w-4 h-4 ${activeMail.starred ? 'fill-amber-400 text-amber-500' : ''}"></i>
+                      </button>
+                    </div>
+
+                    <!-- Sender / Recipients Metadata -->
+                    <div class="flex items-start gap-3 text-xs">
+                      <div class="w-9 h-9 rounded-full bg-pea-purple text-amber-300 font-bold flex items-center justify-center shrink-0">PEA</div>
+                      <div class="space-y-0.5 min-w-0">
+                        <div><strong class="text-neutral-900">${escapeHtml(activeMail.senderName)}</strong> <span class="text-neutral-500 font-inter">&lt;${activeMail.senderEmail}&gt;</span></div>
+                        <div class="text-neutral-500">ถึง: <span class="text-neutral-700 font-inter">${escapeHtml(activeMail.to)}</span></div>
+                        <div class="text-neutral-500">สำเนา: <span class="text-neutral-700 font-inter">${escapeHtml(activeMail.cc)}</span></div>
+                      </div>
+                    </div>
+
+                    <!-- Branded Email Body -->
+                    <div class="rounded-xl border border-neutral-200 overflow-hidden shadow-lumina-xs">
+                      <div class="bg-gradient-to-r from-[#6E2C8B] to-[#421655] px-5 py-4 text-white flex items-center justify-between">
+                        <div>
+                          <div class="text-[11px] text-amber-200 font-semibold font-inter">PEA DEVSECOPS PLATFORM (DPMS)</div>
+                          <div class="text-sm sm:text-base font-bold mt-0.5">แจ้งยืนยันการสร้างคำขอใช้ทรัพยากรดิจิทัล</div>
+                        </div>
+                        <span class="font-mono text-xs font-bold px-2.5 py-1 rounded bg-white/15 border border-white/25">${linkedReq.id}</span>
+                      </div>
+
+                      <div class="p-5 space-y-4 text-xs sm:text-sm text-neutral-700 leading-relaxed bg-white">
+                        <p>เรียน <strong>${escapeHtml(linkedReq.requester)}</strong> และทีมเจ้าของผลิตภัณฑ์,</p>
+                        <p>
+                          ระบบ <strong>DevSecOps Platform (DPMS)</strong> ได้รับคำขอใช้ทรัพยากรสำหรับพัฒนาผลิตภัณฑ์ดิจิทัลของท่านเรียบร้อยแล้ว และได้ดำเนินการส่งบันทึกข้อความเข้าสู่ระบบ <strong>DDOC</strong> เพื่อรอการลงนามอนุมัติ โดยมีรายละเอียดดังนี้:
+                        </p>
+
+                        <div class="rounded-lg bg-pea-canvas border border-neutral-200 p-4 space-y-2 text-xs">
+                          <div class="grid grid-cols-3 gap-2"><span class="text-neutral-500">เลขที่คำร้อง (REQ ID):</span><strong class="col-span-2 font-mono text-pea-purple">${linkedReq.id}</strong></div>
+                          <div class="grid grid-cols-3 gap-2"><span class="text-neutral-500">ผลิตภัณฑ์:</span><strong class="col-span-2 text-neutral-900">${escapeHtml(linkedReq.fullNameTh)} (${escapeHtml(linkedReq.shortName)})</strong></div>
+                          <div class="grid grid-cols-3 gap-2"><span class="text-neutral-500">รูปแบบการพัฒนา:</span><span class="col-span-2">${escapeHtml(linkedReq.devType)} • ${escapeHtml(linkedReq.productType)}</span></div>
+                          <div class="grid grid-cols-3 gap-2"><span class="text-neutral-500">ผู้ลงนาม (อก.):</span><span class="col-span-2 font-medium text-neutral-900">${escapeHtml(linkedReq.signer)}</span></div>
+                          <div class="grid grid-cols-3 gap-2"><span class="text-neutral-500">สถานะปัจจุบัน:</span><span class="col-span-2">${renderStatusBadge(linkedReq.status)}</span></div>
+                        </div>
+
+                        <div>
+                          <div class="font-semibold text-neutral-900 text-xs mb-1.5">รายการทรัพยากรที่ขอจัดสรร:</div>
+                          <ul class="list-disc list-inside space-y-1 text-xs text-neutral-600">
+                            ${serviceSummary.length ? serviceSummary.map(s => `<li class="font-inter">${escapeHtml(s)}</li>`).join('') : '<li>ตามรายละเอียดในเอกสารคำร้อง</li>'}
+                          </ul>
+                        </div>
+
+                        <div class="pt-2 flex flex-wrap items-center gap-2.5">
+                          <button onclick="openDdocPreviewById('${linkedReq.id}')" class="px-4 py-2 rounded-lg text-xs font-semibold text-white bg-pea-purple hover:bg-pea-purpleHover transition inline-flex items-center gap-1.5">
+                            <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                            <span>เปิดเอกสารในระบบ DDOC</span>
+                          </button>
+                          <button onclick="selectedDashboardReqId='${linkedReq.id}'; navigateTo('home');" class="px-4 py-2 rounded-lg text-xs font-semibold text-pea-purple bg-pea-purpleLight border border-pea-purpleBorder hover:bg-purple-200/60 transition inline-flex items-center gap-1.5">
+                            <i data-lucide="activity" class="w-3.5 h-3.5"></i>
+                            <span>ติดตามสถานะบน DPMS</span>
+                          </button>
+                        </div>
+
+                        <div class="pt-4 border-t border-neutral-100 text-[11px] text-neutral-400">
+                          อีเมลฉบับนี้ถูกส่งโดยระบบอัตโนมัติ กรุณาอย่าตอบกลับ • หากพบปัญหาติดต่อฝ่ายพัฒนาระบบดิจิทัล (ผพจ.) โทร. 6810, 6813
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ` : `
+                  <div class="h-full flex items-center justify-center text-sm text-neutral-400">เลือกอีเมลทางด้านซ้ายเพื่ออ่านรายละเอียด</div>
+                `}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectSimulatedEmail(id) {
+      selectedEmailId = id;
+      const m = simulatedEmails.find(x => x.id === id);
+      if (m) m.unread = false;
+      updateUnreadBadge();
+      renderCurrentView();
+    }
+
+    function toggleEmailStar(id) {
+      const m = simulatedEmails.find(x => x.id === id);
+      if (m) m.starred = !m.starred;
+      renderCurrentView();
+    }
+
+    // =======================================================================
+    // DDOC OFFICIAL MEMO PREVIEW MODAL
+    // =======================================================================
+    function openDdocPreviewById(id) {
+      const req = requestsList.find(r => r.id === id) || requestsList[0];
+      currentDdocPreviewId = req.id;
+      const modal = document.getElementById('ddoc-preview-modal');
+      const title = document.getElementById('ddoc-modal-title');
+      const body = document.getElementById('ddoc-modal-body');
+
+      title.textContent = `เอกสาร DDOC • คำร้องเลขที่ ${req.id}`;
+
+      const serviceRows = [];
+      (req.selectedServices || []).forEach(srv => {
+        if (srv === 'Database') {
+          (req.databases || []).forEach(db => {
+            serviceRows.push(`Database: <strong>${escapeHtml(db.name || '-')}</strong> (${escapeHtml(db.dbType)}) • Env: ${(db.env || []).join(', ')}`);
+          });
+        } else {
+          (req.services?.[srv] || []).forEach(item => {
+            const ver = item.frameworkVersion && item.frameworkVersion !== '-' ? ` v${escapeHtml(item.frameworkVersion)}` : '';
+            serviceRows.push(`${srv}: <strong>${escapeHtml(item.name || '-')}</strong> (Repo: ${escapeHtml(item.repo || '-')}, ${escapeHtml(item.lang)} / ${escapeHtml(item.framework)}${ver})`);
+          });
+        }
+      });
+
+      body.innerHTML = `
+        <div class="rounded-xl border border-neutral-300 bg-neutral-50/70 p-5 space-y-3">
+          <div class="flex items-center justify-between border-b border-neutral-200 pb-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-full bg-pea-purple text-amber-300 flex items-center justify-center font-bold text-xs">PEA</div>
+              <div>
+                <div class="font-bold text-neutral-900">บันทึกข้อความ (ระบบ DDOC)</div>
+                <div class="text-xs text-neutral-500">สถานะปัจจุบัน: ${req.status}</div>
+              </div>
+            </div>
+            <span class="font-mono text-xs font-bold px-2.5 py-1 rounded bg-white border border-neutral-200 text-pea-purple">${req.id}</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-xs sm:text-sm pt-1">
+            <div><span class="text-neutral-500 font-medium">จาก:</span> <span class="font-semibold text-neutral-900">${escapeHtml(req.requesterDept || 'ฝพจ.')}</span></div>
+            <div><span class="text-neutral-500 font-medium">ถึง:</span> <span class="font-semibold text-neutral-900">ผพจ. (ฝ่ายพัฒนาระบบดิจิทัล)</span></div>
+            <div><span class="text-neutral-500 font-medium">เลขที่:</span> <span class="font-mono text-neutral-800">${req.id}/2569</span></div>
+            <div><span class="text-neutral-500 font-medium">วันที่:</span> <span class="text-neutral-800">${req.createdDate}</span></div>
+            <div><span class="text-neutral-500 font-medium">เรียน:</span> <span class="font-semibold text-neutral-900">อฝ.พจ.</span></div>
+            <div><span class="text-neutral-500 font-medium">ผ่าน:</span> <span class="text-neutral-800">${escapeHtml(req.reviewer || '-')}</span></div>
+          </div>
+
+          <div class="pt-2 border-t border-neutral-200/80">
+            <div class="text-xs text-neutral-500 font-medium">เรื่อง:</div>
+            <div class="font-semibold text-neutral-900">ขอความอนุเคราะห์จัดสรรทรัพยากรเพื่อใช้ในการพัฒนาระบบดิจิทัล (${req.id})</div>
+            <p class="text-[11px] text-red-600 mt-0.5">*ขอสงวนสิทธิ์ห้ามแก้ไขชื่อเรื่องเอกสารโดยเด็ดขาด เพื่อให้การติดตามงานเป็นไปด้วยความเรียบร้อย</p>
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          <div class="rounded-lg border border-neutral-200 p-4 space-y-2">
+            <h4 class="font-bold text-pea-purple text-xs uppercase tracking-wider">1. ข้อมูลผลิตภัณฑ์ดิจิทัล</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm">
+              <div><span class="text-neutral-500">ชื่อย่อ (ENG):</span> <strong class="font-inter">${escapeHtml(req.shortName)}</strong></div>
+              <div><span class="text-neutral-500">ประเภท:</span> ${escapeHtml(req.productType)} (${escapeHtml(req.devType)})</div>
+              <div class="sm:col-span-2"><span class="text-neutral-500">ชื่อเต็ม (THA):</span> ${escapeHtml(req.fullNameTh)}</div>
+              <div class="sm:col-span-2"><span class="text-neutral-500">วัตถุประสงค์:</span> ${escapeHtml(req.purpose)}</div>
+            </div>
+          </div>
+
+          <div class="rounded-lg border border-neutral-200 p-4 space-y-2">
+            <h4 class="font-bold text-pea-purple text-xs uppercase tracking-wider">2. รายการทรัพยากร (Services & Database)</h4>
+            <ul class="list-disc list-inside space-y-1 text-xs sm:text-sm text-neutral-700">
+              ${serviceRows.length ? serviceRows.map(sr => `<li>${sr}</li>`).join('') : '<li>ยังไม่ได้ระบุ Service</li>'}
+            </ul>
+          </div>
+
+          <div class="rounded-lg border border-neutral-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-pea-canvas">
+            <div class="text-xs">
+              <div class="text-neutral-500">ผู้สร้างคำร้อง</div>
+              <div class="font-semibold text-neutral-900">${escapeHtml(req.requester)} (โทร. ${escapeHtml(req.requesterPhone || '6810')})</div>
+            </div>
+            <div class="text-xs sm:text-right">
+              <div class="text-neutral-500">ผู้มีอำนาจลงนาม (หัวหน้าหน่วยงาน)</div>
+              <div class="font-semibold text-pea-purple">${escapeHtml(req.signer || 'นายวิชัย รัตนากร (อก.พจ.)')}</div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function copyCurrentDdocId() {
+      copyTextToClipboard(currentDdocPreviewId);
+    }
+
+    function closeDdocModal() {
+      const modal = document.getElementById('ddoc-preview-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // =======================================================================
+    // DELETE CONFIRMATION HANDLERS
+    // =======================================================================
+    function promptDeleteRequest(id) {
+      const req = requestsList.find(r => r.id === id);
+      if (!req) return;
+      pendingDeleteId = id;
+      document.getElementById('delete-modal-desc').textContent =
+        `คุณต้องการลบคำร้อง ${req.id} (${req.shortName} - ${req.fullNameTh}) ใช่หรือไม่?`;
+      const modal = document.getElementById('delete-confirm-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeDeleteModal() {
+      pendingDeleteId = null;
+      const modal = document.getElementById('delete-confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function executeDeleteRequest() {
+      if (!pendingDeleteId) return;
+      requestsList = requestsList.filter(r => r.id !== pendingDeleteId);
+      updateSidebarActiveState();
+      closeDeleteModal();
+      renderCurrentView();
+      showToast('ลบรายการคำร้องเรียบร้อยแล้ว', 'success');
+    }
+
+    // =======================================================================
+    // SCREEN: Credential
+    // =======================================================================
+    function renderCredentialScreen() {
+      const provisioned = requestsList.filter(r => r.status === 'จัดสรรแล้ว');
+      return `
+        <div class="space-y-6 animate-view">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-pea-purpleLight text-pea-purple flex items-center justify-center border border-pea-purpleBorder">
+              <i data-lucide="key-round" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h1 class="text-xl sm:text-2xl font-bold text-neutral-900">Credential & Resource Endpoints</h1>
+              <p class="text-xs sm:text-sm text-neutral-500">ข้อมูลการเชื่อมต่อ Git Repository และ Database สำหรับโครงการที่จัดสรรเรียบร้อยแล้ว</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            ${provisioned.map(proj => `
+              <div class="bg-white rounded-xl border border-neutral-200 shadow-lumina-sm p-5 space-y-4">
+                <div class="flex items-start justify-between gap-2 border-b border-neutral-100 pb-3">
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <span class="font-mono text-xs font-bold text-pea-purple">${proj.id}</span>
+                      <span class="px-2 py-0.5 rounded text-xs font-semibold bg-neutral-100 text-neutral-800 font-inter">${proj.shortName}</span>
+                    </div>
+                    <h3 class="text-base font-bold text-neutral-900 mt-1">${proj.fullNameTh}</h3>
+                  </div>
+                  ${renderStatusBadge(proj.status)}
+                </div>
+
+                <div class="space-y-2">
+                  <div class="text-xs font-semibold text-neutral-700 flex items-center gap-1.5">
+                    <i data-lucide="git-branch" class="w-3.5 h-3.5 text-pea-purple"></i>
+                    <span>GitLab Repositories (PEA DevSecOps)</span>
+                  </div>
+                  <div class="space-y-1.5">
+                    ${Object.entries(proj.services || {}).flatMap(([type, list]) =>
+                      proj.selectedServices.includes(type) ? list.map(s => `
+                        <div class="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-neutral-50 border border-neutral-200 text-xs font-mono">
+                          <span class="truncate text-neutral-800">https://gitlab.pea.co.th/dpms/${s.repo || 'repo'}.git</span>
+                          <button onclick="copyTextToClipboard('https://gitlab.pea.co.th/dpms/${s.repo || 'repo'}.git')" class="px-2 py-1 rounded bg-white border border-neutral-300 text-neutral-700 hover:text-pea-purple hover:border-pea-purple shrink-0 inline-flex items-center gap-1">
+                            <i data-lucide="copy" class="w-3 h-3"></i>
+                            <span>คัดลอก</span>
+                          </button>
+                        </div>
+                      `) : []
+                    ).join('')}
+                  </div>
+                </div>
+
+                ${(proj.databases && proj.databases.length) ? `
+                  <div class="space-y-2">
+                    <div class="text-xs font-semibold text-neutral-700 flex items-center gap-1.5">
+                      <i data-lucide="database" class="w-3.5 h-3.5 text-pea-purple"></i>
+                      <span>Database Endpoints</span>
+                    </div>
+                    ${proj.databases.map(db => `
+                      <div class="p-3 rounded-lg bg-pea-canvas border border-pea-purpleBorder/60 flex items-center justify-between gap-2 text-xs">
+                        <div>
+                          <div class="font-mono font-semibold text-neutral-900">${db.name} (${db.dbType})</div>
+                          <div class="text-neutral-500 font-mono mt-0.5">Host: db-cluster.pea.internal:5432 • Env: ${db.env.join(', ')}</div>
+                        </div>
+                        <button onclick="copyTextToClipboard('db-cluster.pea.internal:5432/${db.name}')" class="px-2.5 py-1.5 rounded bg-white border border-neutral-300 text-neutral-700 hover:text-pea-purple shrink-0 inline-flex items-center gap-1">
+                          <i data-lucide="copy" class="w-3 h-3"></i>
+                          <span>Host</span>
+                        </button>
+                      </div>
+                    `).join('')}
+                  </div>
+                ` : ''}
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =======================================================================
+    // SCREEN: ติดต่อเรา
+    // =======================================================================
+    function renderContactScreen() {
+      return `
+        <div class="space-y-6 animate-view">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-pea-purpleLight text-pea-purple flex items-center justify-center border border-pea-purpleBorder">
+              <i data-lucide="headset" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h1 class="text-xl sm:text-2xl font-bold text-neutral-900">ติดต่อเรา & คู่มือการเตรียมข้อมูลขอใช้ทรัพยากร</h1>
+              <p class="text-xs sm:text-sm text-neutral-500">ฝ่ายพัฒนาระบบดิจิทัล (ผพจ.) • การไฟฟ้าส่วนภูมิภาค</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-7 bg-white rounded-xl border border-neutral-200 shadow-lumina-sm p-6 space-y-4">
+              <div class="p-3.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-xs sm:text-sm font-medium flex items-center gap-2.5">
+                <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-600 shrink-0"></i>
+                <span>เพื่อความรวดเร็วในการจัดเตรียมทรัพยากร กรุณาเตรียมข้อมูลให้ครบถ้วนดังนี้</span>
+              </div>
+
+              <ol class="space-y-3.5 text-sm">
+                <li class="p-3 rounded-lg bg-neutral-50 border border-neutral-200/80">
+                  <div class="font-semibold text-pea-purple">1. ชื่อผลิตภัณฑ์ดิจิทัล/ระบบที่ต้องการพัฒนา</div>
+                  <p class="text-xs text-neutral-600 mt-1">ประกอบด้วย ชื่อย่อ (ภาษาอังกฤษเท่านั้น), ชื่อเต็มภาษาไทย และภาษาอังกฤษ</p>
+                </li>
+                <li class="p-3 rounded-lg bg-neutral-50 border border-neutral-200/80">
+                  <div class="font-semibold text-pea-purple">2. Service & Framework Version</div>
+                  <p class="text-xs text-neutral-600 mt-1">ประเภท (เช่น Frontend, Backend), ชื่อ Service, ชื่อ Repo, ภาษา, Framework และเวอร์ชันที่ใช้</p>
+                </li>
+                <li class="p-3 rounded-lg bg-neutral-50 border border-neutral-200/80">
+                  <div class="font-semibold text-pea-purple">3. Database System</div>
+                  <p class="text-xs text-neutral-600 mt-1">ประเภทฐานข้อมูลและ Environment ที่ต้องการใช้งาน (DEV, UAT, Production)</p>
+                </li>
+                <li class="p-3 rounded-lg bg-neutral-50 border border-neutral-200/80">
+                  <div class="font-semibold text-pea-purple">4. Developer</div>
+                  <p class="text-xs text-neutral-600 mt-1">ข้อมูลผู้พัฒนาระบบทั้งภายในและ Outsource เพื่อกำหนดสิทธิ์การเข้าถึงทรัพยากร</p>
+                </li>
+                <li class="p-3 rounded-lg bg-neutral-50 border border-neutral-200/80">
+                  <div class="font-semibold text-pea-purple">5. Product Owner & สายอนุมัติ DDOC</div>
+                  <p class="text-xs text-neutral-600 mt-1">ข้อมูลเจ้าของระบบ ผู้ผ่าน และผู้มีอำนาจลงนาม (อก.)</p>
+                </li>
+              </ol>
+            </div>
+
+            <div class="lg:col-span-5 space-y-5">
+              <div class="bg-white rounded-xl border border-neutral-200 shadow-lumina-sm p-6 space-y-4">
+                <h2 class="text-base font-bold text-neutral-900">ช่องทางติดต่อทีม DevSecOps</h2>
+                <div class="space-y-3 text-sm">
+                  <div class="flex items-center gap-3 p-3 rounded-lg bg-pea-canvas border border-pea-purpleBorder/60">
+                    <div class="w-9 h-9 rounded-lg bg-pea-purple text-white flex items-center justify-center shrink-0">
+                      <i data-lucide="phone-call" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                      <div class="font-semibold text-neutral-900">ฝ่ายพัฒนาระบบดิจิทัล (ผพจ.)</div>
+                      <div class="text-xs text-neutral-600">โทรภายใน: <strong>6810</strong> หรือ <strong>6813</strong></div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-3 p-3 rounded-lg bg-neutral-50 border border-neutral-200">
+                    <div class="w-9 h-9 rounded-lg bg-pea-goldLight text-amber-800 flex items-center justify-center shrink-0">
+                      <i data-lucide="mail" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                      <div class="font-semibold text-neutral-900">อีเมลสนับสนุนระบบ</div>
+                      <div class="text-xs text-neutral-600 font-inter">devsecops-support@pea.co.th</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="bg-white rounded-xl border border-neutral-200 shadow-lumina-sm p-6 space-y-4">
+                <h2 class="text-base font-bold text-neutral-900">แจ้งปัญหาการใช้งาน / สอบถามด่วน</h2>
+                <div>
+                  <label class="block text-xs font-medium text-neutral-700 mb-1">หัวข้อเรื่อง</label>
+                  <input type="text" id="support-subject" placeholder="เช่น ขอเพิ่มสิทธิ์เข้าถึง GitLab Repository" class="lumina-input text-xs" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-neutral-700 mb-1">รายละเอียด</label>
+                  <textarea id="support-msg" rows="3" placeholder="ระบุรหัสคำร้องและรายละเอียดที่ต้องการให้ช่วยเหลือ..." class="lumina-input text-xs"></textarea>
+                </div>
+                <button onclick="submitSupportTicket()" class="w-full py-2.5 rounded-lg text-sm font-semibold text-white bg-pea-purple hover:bg-pea-purpleHover transition">
+                  ส่งข้อความถึงเจ้าหน้าที่
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function submitSupportTicket() {
+      const subj = document.getElementById('support-subject')?.value.trim();
+      if (!subj) {
+        showToast('กรุณาระบุหัวข้อเรื่องก่อนส่งข้อความ', 'warning');
+        return;
+      }
+      document.getElementById('support-subject').value = '';
+      document.getElementById('support-msg').value = '';
+      showToast('ส่งข้อความถึงทีมสนับสนุน ผพจ. เรียบร้อยแล้ว', 'success');
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. UTILITIES: TOAST, CLIPBOARD & ESCAPING
+    // -----------------------------------------------------------------------
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+
+      const colors = {
+        success: 'bg-white border-emerald-300 text-neutral-900',
+        warning: 'bg-white border-amber-300 text-neutral-900',
+        info: 'bg-white border-pea-purpleBorder text-neutral-900'
+      };
+      const iconBg = {
+        success: 'bg-[#ECFDF3] text-[#027A48]',
+        warning: 'bg-[#FFFAEB] text-[#B54708]',
+        info: 'bg-pea-purpleLight text-pea-purple'
+      };
+      const iconName = {
+        success: 'check-circle-2',
+        warning: 'alert-circle',
+        info: 'info'
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto flex items-center gap-3 p-3.5 rounded-xl border shadow-lumina-md transition-all transform translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+      toast.innerHTML = `
+        <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${iconBg[type] || iconBg.info}">
+          <i data-lucide="${iconName[type] || 'info'}" class="w-4 h-4"></i>
+        </div>
+        <p class="text-xs sm:text-sm font-medium flex-1 leading-snug">${escapeHtml(message)}</p>
+      `;
+
+      container.appendChild(toast);
+      if (window.lucide) lucide.createIcons();
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 220);
+      }, 3400);
+    }
+
+    function copyTextToClipboard(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast(`คัดลอก "${text}" ลงคลิปบอร์ดแล้ว`, 'success');
+        }).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast(`คัดลอก "${text}" ลงคลิปบอร์ดแล้ว`, 'success');
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // Boot Application
+    window.onload = function () {
+      updateSidebarActiveState();
+      updateUnreadBadge();
+      renderCurrentView();
+    };
+  </script>
+</body>
+</html>
